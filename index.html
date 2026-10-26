@@ -1,0 +1,1930 @@
+<title>Kolbenwerk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: Werkstatt-Pult – links Lernstufe + Regler, Mitte Drehzahlmesser + Prüfstandsdiagramm, rechts Erklärung + Auswirkungen */
+:root{
+  --bg:#e7eaed; --panel:#f5f6f7; --panel2:#eceff2; --ink:#17212b; --muted:#59656f; --line:#c7ced5;
+  --accent:#e09a00; --accent-ink:#8a5d00; --tq:#2c6aa8; --pw:#d48a00; --boost:#3c8f7a;
+  --ok:#2e8a5f; --warn:#b97400; --crit:#c53b3b; --ghost:#8b96a0;
+  --f-display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --panel:#161d25; --panel2:#1c242e; --ink:#e4e9ee; --muted:#8c99a6; --line:#2a3541;
+  --accent:#f2b632; --accent-ink:#f2b632; --tq:#6ea6dd; --pw:#f2b632; --boost:#5cc2a6;
+  --ok:#4cbb87; --warn:#e3a33a; --crit:#ec6363; --ghost:#5d6a77; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --panel:#161d25; --panel2:#1c242e; --ink:#e4e9ee; --muted:#8c99a6; --line:#2a3541;
+  --accent:#f2b632; --accent-ink:#f2b632; --tq:#6ea6dd; --pw:#f2b632; --boost:#5cc2a6;
+  --ok:#4cbb87; --warn:#e3a33a; --crit:#ec6363; --ghost:#5d6a77; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;max-width:1500px;margin:0 auto 14px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{font-family:var(--f-display);font-weight:800;font-size:30px;letter-spacing:.06em;margin:0;line-height:1}
+.brand span{color:var(--muted);font-size:13px}
+.stages{display:flex;gap:4px;flex-wrap:wrap}
+.stg{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+.stg b{font-family:var(--f-display);font-size:17px;font-weight:800;line-height:1}
+.stg .pips{display:flex;gap:2px}.stg .pips i{width:6px;height:6px;border-radius:50%;background:var(--line);display:block}.stg .pips i.on{background:var(--ok)}
+.stg[aria-current="true"]{border-color:var(--accent);background:var(--panel2)}
+@media (max-width:760px){.stg:not([aria-current="true"]) span:not(.pips){display:none}}
+.stg:disabled{opacity:.45;cursor:not-allowed}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--panel2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#1b1300}
+.btn.small{padding:4px 9px;font-size:13px}
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr) 340px;grid-template-areas:"lesson live side";gap:14px;max-width:1500px;margin:0 auto;align-items:start}
+@media (max-width:1240px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"live live" "lesson side"}}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"live" "lesson" "side"}}
+.live{grid-area:live;display:grid;gap:14px;min-width:0}
+.lesson{grid-area:lesson;display:grid;gap:14px;min-width:0}
+.side{grid-area:side;display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px;text-wrap:balance}
+.card h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px;font-weight:600}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+/* Live */
+.cockpit{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:center}
+@media (max-width:560px){.cockpit{grid-template-columns:minmax(0,1fr)}}
+.tachwrap{position:relative;max-width:300px;width:100%;margin:0 auto}
+#tach{width:100%;aspect-ratio:1;display:block;max-width:100%}
+.reads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rd{background:var(--panel2);border-radius:6px;padding:7px 10px;min-width:0}
+.rd small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rd b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:18px;font-weight:500}
+.rd b em{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.health{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.health i{display:block;height:100%;background:var(--ok);width:100%;transition:width .2s}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.gas{min-width:120px;padding:12px 18px;font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:.08em;border-radius:8px;border:2px solid var(--accent);background:transparent;color:var(--accent-ink);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.gas.on{background:var(--accent);color:#1b1300}
+.startb{font-family:var(--f-display);font-weight:800;letter-spacing:.06em;font-size:16px;padding:10px 16px;border-radius:8px}
+.startb.run{border-color:var(--crit);color:var(--crit)}
+.thr{display:flex;align-items:center;gap:8px;flex:1 1 160px;min-width:140px}
+.thr label{font-size:12px;color:var(--muted)}
+.tog{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;user-select:none}
+.tog input[type=checkbox]{width:34px;height:20px;appearance:none;-webkit-appearance:none;background:var(--line);border-radius:10px;position:relative;cursor:pointer;margin:0;flex:none}
+.tog input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--panel);transition:left .15s}
+.tog input[type=checkbox]:checked{background:var(--accent)}.tog input[type=checkbox]:checked::after{left:17px}
+.keys{font-size:12px;color:var(--muted);margin-top:8px}
+.keys kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 4px;background:var(--panel2)}
+.blown{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:color-mix(in srgb,var(--panel) 88%,transparent);border-radius:50%;padding:30px}
+.blown[hidden],.toast[hidden]{display:none}
+.blown b{font-family:var(--f-display);font-size:24px;color:var(--crit);letter-spacing:.04em}
+.blown p{margin:0;font-size:13px}
+/* Diagramm */
+.dynohead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:16px;height:3px;display:inline-block;border-radius:2px}
+#dyno{width:100%;height:280px;display:block;margin-top:8px;touch-action:pan-y}
+#valve{width:100%;height:150px;display:block;margin-top:8px}
+.hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.introc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-color:var(--accent)}
+.introc[hidden]{display:none}
+.introc ol{margin:4px 0 0;padding-left:20px}
+.introc li{margin:2px 0}
+.sum{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
+.sum div{min-width:0}.sum small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sum b{font-family:var(--f-display);font-weight:800;font-size:26px;line-height:1.1}.sum b em{font-family:var(--f-body);font-style:normal;font-weight:500;font-size:13px;color:var(--muted);margin-left:3px}
+/* Lernstufe */
+.intro{margin:0 0 10px;color:var(--ink)}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tasks li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:13.5px}
+.tasks li i{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;margin-top:1px}
+.tasks li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.tasks li.done span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--ok)}
+.grp{border-top:1px solid var(--line);padding-top:4px;margin-top:6px}
+.grp:first-child{border-top:0;margin-top:0;padding-top:0}
+.grp h3 b{color:var(--accent-ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 26px;gap:2px 8px;align-items:center;padding:6px 0;border-radius:6px}
+.row.sel{background:var(--panel2);box-shadow:0 0 0 6px var(--panel2)}
+.row label{font-weight:500;font-size:13.5px;cursor:pointer}
+.row output{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent-ink);text-align:right;white-space:nowrap}
+.row .q{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);padding:0}
+.row .q:hover{border-color:var(--accent);color:var(--accent-ink)}
+.row input[type=range],.row select{grid-column:1/-1;width:100%}
+.row select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2)}
+.row.dis{opacity:.45}
+input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);margin-top:-6px;border:2px solid var(--panel)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--panel)}
+.locked{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:8px 10px;margin-top:10px}
+.locked b{color:var(--ink)}
+/* Erklärung */
+.ex dl{margin:0;display:grid;gap:8px}
+.ex dt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ex dd{margin:0}
+.ex .now{background:var(--panel2);border-radius:6px;padding:8px 10px;font-size:13px}
+.ex .up::before{content:"▲ ";color:var(--ok);font-size:10px}.ex .dn::before{content:"▼ ";color:var(--crit);font-size:10px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.log li{border-left:3px solid var(--line);padding:2px 0 2px 10px;font-size:13px}
+.log li:first-child{border-left-color:var(--accent)}
+.log .h{font-weight:600}
+.log .d{display:flex;flex-wrap:wrap;gap:2px 10px;font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums}
+.pos{color:var(--ok)}.neg{color:var(--crit)}
+.log .why{color:var(--muted);margin-top:2px}
+.empty{color:var(--muted);font-size:13px;margin:0}
+.warns{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.warns li{border-radius:6px;padding:8px 10px;background:var(--panel2);font-size:13px;border-left:3px solid var(--muted)}
+.warns li.crit{border-left-color:var(--crit)}.warns li.warn{border-left-color:var(--warn)}
+.warns b{display:block}.warns li.crit b{color:var(--crit)}.warns li.warn b{color:var(--warn)}
+.okmsg{color:var(--ok);font-weight:500;font-size:13px;margin:0}
+textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:8px;resize:vertical}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.bar select,.bar input[type=text]{border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:5px 8px;min-width:0;flex:1 1 140px}
+.msg{font-size:12.5px;margin-top:6px;min-height:1em}
+.msg.err{color:var(--crit)}.msg.ok{color:var(--ok)}
+.garage{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.garage li{display:flex;gap:6px;align-items:center;font-size:13px}.garage li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:500;font-size:14px;z-index:20;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.savest{font-weight:600}.savest.ok{color:var(--ok)}
+.foot{max-width:1500px;margin:18px auto 0;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* Modi */
+body{font-size:15px}
+.modes{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px}
+.mode{border:0;background:transparent;border-radius:6px;padding:7px 16px;font-weight:600;cursor:pointer;color:var(--muted)}
+.mode[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.snd{display:flex;align-items:center;gap:8px}
+.col-lesson{grid-area:lesson;display:grid;gap:14px;min-width:0}
+.col-controls{grid-area:controls;display:grid;gap:14px;min-width:0}
+.col-side{grid-area:side;display:grid;gap:14px;min-width:0}
+.col-garage{grid-area:garage;display:grid;gap:14px;min-width:0}
+.grid{grid-template-columns:400px minmax(0,1fr);grid-template-areas:"lesson live"}
+body[data-mode="shop"] .grid{grid-template-columns:330px minmax(0,1fr) 340px;grid-template-areas:"controls live side"}
+body[data-mode="garage"] .grid{grid-template-columns:420px minmax(0,1fr);grid-template-areas:"garage live"}
+body:not([data-mode="shop"]) .col-controls, body:not([data-mode="shop"]) .col-side{display:none}
+body:not([data-mode="garage"]) .col-garage{display:none}
+body:not([data-mode="f1"]) .col-f1{display:none}
+.col-f1{grid-area:f1;display:grid;gap:14px;min-width:0}
+body[data-mode="f1"] .grid{grid-template-columns:420px minmax(0,1fr);grid-template-areas:"f1 live"}
+.f1card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel2);display:grid;gap:6px}
+.f1card .top2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.f1card h3{margin:0;font-family:var(--f-display);font-size:20px;letter-spacing:.03em;text-transform:none;color:var(--ink)}
+.f1card .era{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.f1card .specs{font-family:var(--f-mono);font-size:12.5px;color:var(--accent-ink)}
+.f1card p{margin:0;font-size:14px}
+.f1list{display:grid;gap:10px}
+.f1why{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px}
+body:not([data-mode="learn"]) .col-lesson, body:not([data-mode="learn"]) .feed{display:none}
+body[data-mode="learn"] .hide-l{display:none}
+body[data-mode="learn"] .shop-only{display:none}
+@media (max-width:1240px){body[data-mode="shop"] .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"live live" "controls side"}}
+@media (max-width:900px){.grid,body[data-mode] .grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"lesson" "controls" "garage" "f1" "race" "live" "side"!important}}
+/* Lektion */
+.lessonc{padding:18px 20px}
+.lstages{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.lst{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);font-family:var(--f-display);font-weight:800;font-size:17px;cursor:pointer;display:grid;place-items:center;padding:0}
+.lst.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.lst[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.lst:disabled{opacity:.35;cursor:not-allowed}
+.lprog{display:flex;gap:4px;margin:6px 0 14px}.lprog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.lprog i.on{background:var(--ok)}.lprog i.cur{background:var(--accent)}
+.lessonc h2{font-size:26px;margin-bottom:10px}
+.ltext{font-size:16px;line-height:1.6;margin:0 0 16px;max-width:62ch}
+.try{border:1.5px solid var(--accent);border-radius:8px;padding:12px 14px;background:var(--panel2)}
+.try>p{margin:4px 0 6px;font-weight:500}
+.try .row{padding:8px 0}
+.after{border:1.5px solid var(--ok);border-radius:8px;padding:12px 14px;margin-top:12px}
+.after .eyebrow{color:var(--ok)}
+.after p{margin:4px 0 0;line-height:1.55}
+.status{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-top:8px}
+.status i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:inline-block;flex:none}
+.status.ok{color:var(--ok);font-weight:600}.status.ok i{background:var(--ok);border-color:var(--ok)}
+.lbtns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.lbtns .grow{flex:1}
+.btn.pri:disabled{opacity:.4;cursor:not-allowed}
+.btn.big{padding:10px 18px;font-size:15px}
+.c-tq{color:var(--tq)}.c-pw{color:var(--pw)}
+.exin{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13.5px;margin-top:6px}
+.exin p{margin:0 0 6px}.exin p:last-child{margin:0}
+.exin .now{color:var(--accent-ink);font-weight:500}
+/* Feed */
+.feed h2{font-size:18px}
+.feed .big{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:14px}
+.feed .why{color:var(--muted);margin-top:4px;font-size:14px}
+.feed .warns{margin-top:10px}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.preset{text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:8px 10px;cursor:pointer}
+.preset b{display:block;font-size:13.5px}.preset span{font-size:12px;color:var(--muted)}
+.preset:hover{border-color:var(--accent)}
+.tasks2 h3{margin-top:10px}
+.legend{margin-top:6px}
+.cockpit,.ctrls,.keys,.reads,.gas,.startb,#dyno,#tach{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (hover:none){.keys{display:none}}
+
+/* Rennen */
+.col-race{grid-area:race;display:grid;gap:14px;min-width:0}
+body[data-mode="race"] .grid{grid-template-columns:380px minmax(0,1fr);grid-template-areas:"race live"}
+body:not([data-mode="race"]) .col-race, body:not([data-mode="race"]) .race-only{display:none}
+body[data-mode="race"] .no-race, body[data-mode="race"] .keys{display:none}
+.trackwrap{position:relative;margin-top:10px;border-radius:8px;overflow:hidden}
+#track{display:block;width:100%;height:230px;max-width:100%}
+.lights{position:absolute;inset:0;display:flex;gap:14px;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+.lights[hidden]{display:none}
+.lights i{width:38px;height:38px;border-radius:50%;background:#2a2f36;border:3px solid #111;display:block}
+.lights i.on{background:#e53935;box-shadow:0 0 18px #e53935}
+.lights.go i{background:#2ecc71;box-shadow:0 0 18px #2ecc71}
+.flash{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:.06em;padding:4px 14px;border-radius:6px;background:var(--accent);color:#1b1300}
+.flash[hidden]{display:none}
+.flash.bad{background:var(--crit);color:#fff}
+.rhud{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:16px;align-items:center;margin-top:12px}
+.rh-speed b{font-family:var(--f-display);font-weight:800;font-size:56px;line-height:.9;font-variant-numeric:tabular-nums}
+.rh-speed small,.rh-gear small,.rh-rpm small{display:block;font-size:12px;color:var(--muted)}
+.rh-gear{text-align:center}.rh-gear b{font-family:var(--f-display);font-weight:800;font-size:44px;line-height:1;color:var(--accent-ink)}
+.leds{display:flex;gap:4px;margin-bottom:6px}
+.leds i{flex:1;height:12px;border-radius:3px;background:var(--line)}
+.leds i.g{background:#2ecc71}.leds i.y{background:#f1c40f}.leds i.r{background:#e74c3c}
+.leds.blink i{background:#3b82f6}
+.rpmbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.rpmbar i{display:block;height:100%;width:0;background:var(--accent)}
+.rbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.shiftbtn{flex:1 1 220px;min-height:64px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:#1b1300;font-family:var(--f-display);font-weight:800;font-size:24px;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.shiftbtn:disabled{opacity:.35;cursor:not-allowed}
+.splits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.split{background:var(--panel2);border-radius:6px;padding:8px 10px}
+.split small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.split b{font-family:var(--f-mono);font-size:18px;font-weight:500}
+.split em{font-style:normal;font-family:var(--f-mono);font-size:12px;margin-left:6px}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.pills button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
+.pills button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#1b1300;font-weight:600}
+.rank{width:100%;border-collapse:collapse;font-size:13.5px}
+.rank td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.rank td.n{width:24px;color:var(--muted);font-family:var(--f-mono)}
+.rank td.v{text-align:right;font-family:var(--f-mono);white-space:nowrap}
+.rank tr.real td{color:var(--muted)}
+.rank tr[data-i]{cursor:pointer}
+.rank tr[data-i]:hover td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.rank tr.sel td{background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:inset 0 0 0 0 transparent}
+.rank tr.sel td.n{color:var(--accent)}
+.rank tr.new td{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.rank small{display:block;color:var(--muted);font-size:12px}
+#opp{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2)}
+.result{border:1.5px solid var(--ok);border-radius:8px;padding:12px 14px;margin-top:12px}
+.result h3{margin:0 0 6px;font-family:var(--f-display);font-size:22px;color:var(--ink);text-transform:none;letter-spacing:.02em}
+@media (max-width:560px){.rh-speed b{font-size:44px}.rhud{grid-template-columns:auto auto;}.rh-rpm{grid-column:1/-1}}
+.modes{max-width:100%;overflow-x:auto}
+@media (max-width:560px){.mode{padding:7px 10px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="brand"><h1>KOLBENWERK</h1><span>Motoren verstehen, bauen, tunen</span></div>
+  <nav class="modes" aria-label="Ansicht">
+    <button class="mode" data-mode="learn">Lernen</button>
+    <button class="mode" data-mode="shop">Werkstatt</button>
+    <button class="mode" data-mode="garage">Garage</button>
+    <button class="mode" data-mode="f1">Formel 1</button>
+    <button class="mode" data-mode="race">Rennen</button>
+  </nav>
+  <div class="tog snd"><label class="tog"><input type="checkbox" id="snd" checked> Ton</label><input type="range" id="vol" min="0" max="1" step="0.05" value="0.7" aria-label="Lautstärke" style="width:90px"></div>
+</header>
+
+<main class="grid">
+  <aside class="col-lesson"><div class="card lessonc" id="lesson"></div></aside>
+
+  <aside class="col-controls">
+    <div class="card"><h2>Einstellungen</h2><p class="hint" style="margin:0 0 6px">Alle Regler, die du schon freigeschaltet hast. Klick auf «?» für eine Erklärung.</p><div id="controls"></div></div>
+    <div class="card" id="taskCard"></div>
+  </aside>
+
+  <section class="live">
+    <div class="card race-only racec">
+      <div class="dynohead"><h2 style="margin:0">Beschleunigungsrennen</h2><span class="hint" id="raceCar" style="margin:0"></span></div>
+      <div class="trackwrap">
+        <canvas id="track" aria-label="Rennstrecke"></canvas>
+        <div class="lights" id="lights" hidden><i></i><i></i><i></i></div>
+        <div class="flash" id="flash" hidden></div>
+      </div>
+      <div class="rhud">
+        <div class="rh-speed"><b id="hSpeed">0</b><small>km/h</small></div>
+        <div class="rh-gear"><small>Gang</small><b id="hGear">1</b></div>
+        <div class="rh-rpm"><div class="leds" id="leds"></div><div class="rpmbar"><i id="hRpmBar"></i></div><small><span id="hRpm">0</span> rpm · Zeit <span id="hTime">0.00</span> s</small></div>
+      </div>
+      <div class="rbtns">
+        <button class="btn pri big" id="raceStart">Rennen starten</button>
+        <button class="shiftbtn" id="shiftBtn" disabled>HOCHSCHALTEN ▲</button>
+      </div>
+      <p class="hint" id="raceHint">Das Auto gibt selbst Vollgas. Du schaltest: <b>Leertaste</b>, <b>Pfeil hoch</b> oder der Knopf. Am besten, wenn alle Lichter grün und rot leuchten.</p>
+      <div class="splits" id="splits"></div>
+    </div>
+    <div class="card">
+      <div class="cockpit">
+        <div class="tachwrap">
+          <canvas id="tach" width="600" height="600" aria-label="Drehzahlmesser"></canvas>
+          <div class="blown" id="blown" hidden><b>MOTORSCHADEN</b><p id="blownWhy"></p><button class="btn pri small" id="repair">Reparieren</button></div>
+        </div>
+        <div>
+          <div class="ctrls no-race">
+            <button class="btn startb" id="start">START</button>
+            <button class="gas" id="gas">GAS</button>
+          </div>
+          <div class="keys"><kbd>Leertaste</kbd> Gas halten · <kbd>S</kbd> Start/Stopp</div>
+          <div class="reads">
+            <div class="rd"><small>Leistung jetzt</small><b id="rPS">0<em>PS</em></b></div>
+            <div class="rd"><small>Drehmoment</small><b id="rNm">0<em>Nm</em></b></div>
+            <div class="rd"><small>Zustand</small><b id="rHealth">100<em>%</em></b><div class="health"><i id="hBar"></i></div></div>
+            <div class="rd adv-only"><small>Ladedruck</small><b id="rBoost">–<em>bar</em></b></div>
+            <div class="rd adv-only"><small>Kolben</small><b id="rPs">0.0<em>m/s</em></b></div>
+            <div class="rd adv-only"><small>Zündung</small><b id="rAdv">–<em>°</em></b></div>
+          </div>
+          <div class="ctrls no-race">
+            <div class="thr"><label for="thr">Gaspedal</label><input type="range" id="thr" min="0" max="1" step="0.01" value="0"><span class="mono" id="thrv" style="font-size:12px;width:34px">0%</span></div>
+            <label class="tog" title="Bremst den Motor wie auf einem Leistungsprüfstand"><input type="checkbox" id="dyn"> Prüfstand (Last)</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card feed no-race" id="feed"></div>
+    <div class="card no-race">
+      <div class="dynohead">
+        <h2 style="margin:0">Prüfstand</h2>
+        <button class="btn small adv-only" id="refBtn">Als Referenz merken</button>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--pw)"></i>Leistung (PS)</span>
+        <span><i style="background:var(--tq)"></i>Drehmoment (Nm)</span>
+        <span><i style="background:repeating-linear-gradient(90deg,var(--ghost) 0 4px,transparent 4px 7px)"></i>vorher</span>
+        <span id="lgBoost" hidden><i style="background:var(--boost)"></i>Ladedruck</span>
+        <span id="lgKnock" hidden><i style="background:var(--crit);opacity:.5"></i>Klopfen</span>
+        <span id="lgRef" hidden><i style="background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px)"></i><span id="lgRefT">Referenz</span></span>
+      </div>
+      <canvas id="dyno" aria-label="Leistungs- und Drehmomentkurve"></canvas>
+      <div class="sum" id="sum"></div>
+    </div>
+    <div class="card no-race" id="valveCard" hidden>
+      <div class="dynohead"><h2 style="margin:0">Ventilsteuerzeiten</h2></div>
+      <div class="legend"><span><i style="background:var(--tq)"></i>Auslass</span><span><i style="background:var(--pw)"></i>Einlass</span><span><i style="background:var(--boost);opacity:.6"></i>Überschneidung</span><span id="lgSpark"><i style="background:var(--crit)"></i>Zündfunke</span></div>
+      <canvas id="valve" aria-label="Diagramm der Ventilsteuerzeiten über zwei Kurbelwellenumdrehungen"></canvas>
+      <p class="hint" id="valveTxt"></p>
+    </div>
+  </section>
+
+  <aside class="col-side">
+    <div class="card ex" id="explain"></div>
+    <div class="card"><h2>Auswirkungen</h2><ul class="log" id="log"></ul></div>
+    <div class="card"><h2>Warnungen</h2><div id="warns"></div></div>
+  </aside>
+
+  <aside class="col-f1">
+    <div class="card">
+      <div class="eyebrow">Neue Abteilung</div>
+      <h2>Formel 1</h2>
+      <p class="hint" style="margin:0 0 12px">Die berühmtesten F1-Motoren mit echten Massen. Laden, START drücken und ausdrehen. Die Leistung zeigt, was das vereinfachte Modell daraus macht.</p>
+      <div class="f1list" id="f1list"></div>
+      <div class="msg" id="f1Msg"></div>
+    </div>
+    <div class="card">
+      <h2>Was F1-Motoren anders machen</h2>
+      <ul class="f1why">
+        <li><b>Winziger Hub</b> (ca. 40 mm): Die Kolben fahren kurze Wege und erlauben so 18'000–19'000 rpm, ohne zu schnell zu werden.</li>
+        <li><b>Riesige Bohrung</b> (98 mm): Platz für grosse Ventile, damit oben genug Luft reinkommt.</li>
+        <li><b>Druckluft statt Ventilfedern:</b> Normale Federn sind über ca. 15'000 rpm zu langsam.</li>
+        <li><b>Leistung nur ganz oben:</b> Unter 10'000 rpm passiert wenig. Im Rennen fällt die Drehzahl kaum darunter.</li>
+        <li><b>Kurze Lebensdauer:</b> Ein Motor hält nur wenige Rennwochenenden, ein Strassenmotor 300'000 km.</li>
+      </ul>
+      <p class="hint" style="margin:8px 0 0">Tipp: In der Werkstatt kannst du jeden F1-Motor weiter verändern. Drehzahlgrenze bis 20'000 rpm und Hub ab 35 mm sind erlaubt.</p>
+    </div>
+  </aside>
+
+  <aside class="col-race">
+    <div class="card">
+      <h2>Gegner</h2>
+      <p class="hint" style="margin:0 0 8px">Alle fahren mit dem gleichen Standardauto: 1350 kg, Allrad, 7 Gänge. Nur der Motor zählt. Gegner-Werte sind Werksangaben und Tests, ca.</p>
+      <select id="opp" aria-label="Gegner"></select>
+      <div class="msg" id="raceMsg"></div>
+    </div>
+    <div class="card">
+      <h2>Rangliste</h2>
+      <div class="pills" id="rankMetric"></div>
+      <div class="pills" id="rankTab"><button data-t="me" aria-pressed="true">Meine Läufe</button><button data-t="friends" aria-pressed="false">Freunde</button></div>
+      <div id="rankBody"></div>
+    </div>
+  </aside>
+
+  <aside class="col-garage">
+    <div class="card">
+      <h2>Vorlagen</h2>
+      <p class="hint" style="margin:0 0 8px">Fertige Motoren zum Anhören und Vergleichen.</p>
+      <div class="presets" id="presets"></div>
+      <div class="msg" id="presetMsg"></div>
+    </div>
+    <div class="card">
+      <h2>Meine Motoren</h2>
+      <div class="bar"><input type="text" id="gName" placeholder="Name für deinen Motor" maxlength="40" aria-label="Name für die Garage"><button class="btn small pri" id="gSave">Speichern</button></div>
+      <ul class="garage" id="garage"></ul>
+    </div>
+    <div class="card">
+      <h2>Motor-Code</h2>
+      <p class="hint" style="margin:0 0 8px">Dein Motor als Text. Kopier ihn, um ihn zu teilen, oder füg einen fremden Code ein und lade ihn. Felder: layout (R3, R4, R5, R6, B4, V6, V8C, V8F, V10, V12), bore, stroke, redline, cr, dur, lsa, adv, fuel (gas, e85, meth), lambda, tb, prim, muffler (0–3), turbo, boost, tsize (0–2), ic.</p>
+      <textarea id="code" spellcheck="false" aria-label="Motor-Code"></textarea>
+      <div class="bar"><button class="btn small" id="copy">Code kopieren</button><button class="btn small pri" id="load">Code laden</button></div>
+      <div class="msg" id="codeMsg"></div>
+    </div>
+  </aside>
+</main>
+<div class="foot"><span>Vereinfachtes Physikmodell zum Lernen. Echte Motoren verhalten sich ähnlich, aber nicht genau gleich.</span><span id="saveState" class="savest">Speichert nur auf diesem Gerät</span><button class="btn small" id="unlockAll">Alle Stufen freischalten</button><button class="btn small" id="reset">Fortschritt zurücksetzen</button></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ===== Motor-Modell (vereinfachtes Mittelwert-Modell) =====
+const EV = (n, step, alt) => Array.from({length:n}, (_, i) => [i*step, alt ? i%2 : 0]);
+const LAYOUTS = {
+  R3:  {name:'Reihen-3',  n:3,  ev:EV(3,240,false)},
+  R4:  {name:'Reihen-4',  n:4,  ev:EV(4,180,false)},
+  R5:  {name:'Reihen-5',  n:5,  ev:EV(5,144,false)},
+  R6:  {name:'Reihen-6',  n:6,  ev:EV(6,120,false)},
+  B4:  {name:'Boxer-4 (ungleiche Krümmer)', n:4, ev:[[0,0],[180,1],[360,0],[540,1]], uneq:true},
+  V6:  {name:'V6',  n:6,  ev:EV(6,120,true)},
+  V8C: {name:'V8 Crossplane', n:8, ev:[[0,0],[90,1],[180,1],[270,0],[360,1],[450,0],[540,0],[630,1]]},
+  V8F: {name:'V8 Flatplane',  n:8, ev:EV(8,90,true)},
+  V10: {name:'V10', n:10, ev:EV(10,72,true)},
+  V12: {name:'V12', n:12, ev:EV(12,60,true)},
+};
+const FUELS = {
+  gas:  {name:'Benzin 98', stoich:14.7, lhv:43.4, res:1.00, cool:1.00},
+  e85:  {name:'E85',       stoich:9.8,  lhv:29.2, res:1.30, cool:1.03},
+  meth: {name:'Methanol',  stoich:6.45, lhv:19.9, res:1.45, cool:1.07},
+};
+const MUFFLERS = [
+  {name:'Serie', f:0.94, lp:900,  pop:0.015},
+  {name:'Sport', f:0.97, lp:1700, pop:0.035},
+  {name:'Offen', f:1.00, lp:3200, pop:0.06},
+  {name:'Straight Pipe', f:1.01, lp:7000, pop:0.09},
+];
+const TURBOS = [
+  {name:'Klein',  spool:0.65, cap:110, tau:0.35},
+  {name:'Mittel', spool:1.00, cap:230, tau:0.60},
+  {name:'Gross',  spool:1.45, cap:420, tau:1.00},
+  {name:'Twin (2× gross)', spool:1.1, cap:840, tau:0.85},
+];
+
+const LIMITS = {
+  layout:Object.keys(LAYOUTS), fuel:Object.keys(FUELS),
+  bore:[60,110], stroke:[35,110], redline:[3500,20000], cr:[7.5,15], dur:[220,360], lsa:[102,120],
+  adv:[10,50], lambda:[0.75,1.10], tb:[35,180], prim:[20,110], muffler:[0,3],
+  boost:[0.2,2.5], tsize:[0,3],
+};
+
+function clampCfg(raw, base) {
+  const c = Object.assign({}, base, raw || {});
+  for (const k of ['bore','stroke','redline','cr','dur','lsa','adv','lambda','tb','prim','muffler','boost','tsize']) {
+    let v = Number(c[k]); if (!isFinite(v)) v = base[k];
+    c[k] = Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], v));
+  }
+  c.muffler = Math.round(c.muffler); c.tsize = Math.round(c.tsize);
+  if (!LAYOUTS[c.layout]) c.layout = base.layout;
+  if (!FUELS[c.fuel]) c.fuel = base.fuel;
+  c.turbo = !!c.turbo; c.ic = !!c.ic; c.tbAuto = !!c.tbAuto;
+  c.name = String(c.name || base.name).slice(0, 40);
+  return c;
+}
+
+function derive(c) {
+  const L = LAYOUTS[c.layout];
+  const cc = Math.PI/4 * (c.bore/10)**2 * (c.stroke/10);
+  const disp = L.n * cc / 1000;
+  const overlap = c.dur - 2*c.lsa;
+  return {
+    n:L.n, cc, disp, overlap,
+    camPeak: 2600 + (c.dur-220)*80 + Math.max(0, c.dur-300)*75 - (c.lsa-112)*25,
+    camWidth: Math.max(1500, 3600 - (c.dur-220)*14 - overlap*6 + (c.lsa-112)*40) + Math.max(0, c.dur-300)*45,
+    veMax: 0.86 + (c.dur-220)*0.0011 + Math.max(0,overlap)*0.0006,
+    tune: 4.2e5 / c.prim,
+    fuel: FUELS[c.fuel], muff: MUFFLERS[c.muffler], tur: TURBOS[c.tsize],
+    spoolFull: Math.min(9500, Math.max(1500, 3400*TURBOS[c.tsize].spool*Math.sqrt(3/disp))),
+  };
+}
+
+function effTb(c, d) {
+  if (!c.tbAuto) return c.tb;
+  const need = d.disp*c.redline/120*1.05/0.7;
+  return Math.min(180, Math.max(35, Math.round(Math.sqrt(need/0.034))));
+}
+function veBase(c, d, rpm) {
+  const ps = 2*c.stroke/1000*rpm/60;
+  const cam = d.veMax*(0.55 + 0.45/(1+((rpm-d.camPeak)/d.camWidth)**2));
+  const bump = 1 + 0.09*Math.exp(-(((rpm-d.tune)/1400)**2));
+  const choke = 1/(1+(ps/(31 + 2*Math.min(1.5, Math.max(0, c.bore/c.stroke - 1))))**8);
+  const demand = d.disp*rpm/120*cam*bump*choke;
+  const tb = effTb(c, d);
+  const cap = 0.034*tb*tb;
+  const tbF = 1/Math.pow(1+0.5*(demand/cap)**4, 0.25);
+  return {ve:cam*bump*choke*tbF*d.muff.f, tbF, ps};
+}
+
+// Ladedruck im eingeschwungenen Zustand (Volllast) als Druckverhältnis
+function boostSS(c, d, rpm) {
+  if (!c.turbo) return {pr:1, choked:false, target:1};
+  const target = 1 + c.boost/1.013;
+  const s0 = d.spoolFull*0.55, s1 = d.spoolFull;
+  let t = Math.min(1, Math.max(0, (rpm-s0)/(s1-s0))); t = t*t*(3-2*t);
+  let pr = 1 + (target-1)*t;
+  const ve = veBase(c, d, rpm).ve;
+  const prMax = d.tur.cap / Math.max(1, d.disp*rpm/120*ve);
+  let choked = false;
+  if (pr > prMax && t > 0.5) { choked = true; pr = Math.max(1, prMax); }
+  return {pr, choked, target};
+}
+
+function point(c, d, rpm, pr) {
+  const k = rpm/1000;
+  const vb = veBase(c, d, rpm);
+  const boostP = Math.max(0, pr-1);
+  const iat = c.turbo ? 1 + (c.ic ? 0.04 : 0.22)*boostP : 1;
+  const air = d.disp*1.184*vb.ve*pr/iat*d.fuel.cool;
+  const lam = c.lambda;
+  const powerF = lam <= 0.87 ? 1-0.9*(0.87-lam)**2 : lam <= 1 ? 1-0.3*(lam-0.87) : 0.961/lam;
+  const eta = 0.90*(1 - Math.pow(c.cr, -0.28));
+  const mbt = 12 + 18*Math.min(1, rpm/4500) + (c.bore-86)*0.15 - 4*boostP;
+  const adv = c.adv*(0.4 + 0.6*Math.min(1, rpm/4500));
+  const leanF = lam > 0.88 ? 1+(lam-0.88)*1.5 : 1-(0.88-lam)*0.5;
+  const kload = c.cr*Math.pow(Math.max(pr,0.05), 0.75)*iat*leanF/d.fuel.res;
+  const klim = 64 - 3.0*kload + 4*Math.min(1, rpm/7000) - (c.bore-86)*0.18;
+  const advUsed = Math.max(0, Math.min(adv, klim));
+  const effT = Math.max(0.3, 1 - 0.0016*(advUsed-mbt)**2);
+  const W = air*d.fuel.lhv/d.fuel.stoich*powerF*eta*effT;
+  const imep = W*10/d.disp;
+  const fmep = 0.55 + 0.075*k + (k <= 10 ? 0.011*k*k : 1.1 + 0.14*(k-10)) + 0.02*d.n + (c.turbo ? 0.25*boostP : 0);
+  const pmep = Math.max(0, 1-pr);
+  const bmep = imep - fmep - pmep;
+  const tq = bmep*100*d.disp/(4*Math.PI);
+  const egt = 820 + 14*Math.max(0, mbt-advUsed) + (lam > 0.9 ? (lam-0.9)*900 : 0) - (lam < 0.85 ? (0.85-lam)*700 : 0) + 60*boostP;
+  return {tq, imep, fmep, pmep, bmep, adv, advUsed, mbt, klim, knockOver:adv-klim, ve:vb.ve, tbF:vb.tbF, ps:vb.ps, egt};
+}
+
+function curve(c) {
+  const d = derive(c);
+  const pts = [];
+  for (let rpm = 800; rpm <= c.redline + 1; rpm += 50) {
+    const b = boostSS(c, d, rpm);
+    const p = point(c, d, rpm, b.pr);
+    p.rpm = rpm; p.pr = b.pr; p.choked = b.choked;
+    p.kw = p.tq*rpm*2*Math.PI/60/1000; p.hp = p.kw*1.35962;
+    pts.push(p);
+  }
+  const m = {d, pts};
+  let best = pts[0], bestT = pts[0];
+  for (const p of pts) { if (p.hp > best.hp) best = p; if (p.tq > bestT.tq) bestT = p; }
+  m.peakPS = best.hp; m.peakPSRpm = best.rpm; m.peakTq = bestT.tq; m.peakTqRpm = bestT.rpm;
+  m.psRed = 2*c.stroke/1000*c.redline/60;
+  m.psPerL = m.peakPS/d.disp;
+  const kn = pts.filter(p => p.rpm >= 1500 && p.knockOver > 0.5);
+  m.knockLimited = kn.length > 0;
+  m.maxRetard = kn.reduce((a, p) => Math.max(a, Math.min(p.knockOver, p.adv)), 0);
+  m.knockHopeless = kn.some(p => p.klim < 2);
+  m.knockFrom = kn.length ? kn[0].rpm : null;
+  m.maxBmep = pts.reduce((a, p) => Math.max(a, p.bmep), 0);
+  m.maxEgt = pts.reduce((a, p) => Math.max(a, p.egt), 0);
+  m.tbAtRed = pts[pts.length-1].tbF;
+  const ch = pts.find(p => p.choked); m.chokeFrom = ch ? ch.rpm : null;
+  if (c.turbo) {
+    const tgt = 1 + c.boost/1.013;
+    const full = pts.find(p => p.pr >= 1 + 0.9*(tgt-1));
+    m.boostFrom = full ? full.rpm : null;
+    m.maxBoost = pts.reduce((a, p) => Math.max(a, p.pr-1), 0)*1.013;
+  }
+  // Leistungsverlust durch Drosselklappe bei Spitzenleistung
+  const big = Object.assign({}, c, {tb:400, tbAuto:false});
+  const dBig = derive(big);
+  const bp = point(big, dBig, best.rpm, boostSS(big, dBig, best.rpm).pr);
+  const bigHp = bp.tq*best.rpm*2*Math.PI/60/1000*1.35962;
+  m.tbLoss = Math.max(0, 1 - best.hp/bigHp);
+  m.idleRough = Math.max(0, d.overlap)/60 + Math.max(0, c.dur-250)/120;
+  m.warnings = warnings(c, m);
+  return m;
+}
+
+function bestNoKnockPS(c) {
+  let best = 0;
+  for (let a = 10; a <= 50; a++) {
+    const m = curve(Object.assign({}, c, {adv:a}));
+    if (!m.knockLimited && m.peakPS > best) best = m.peakPS;
+  }
+  return best;
+}
+
+function warnings(c, m) {
+  const w = [], d = m.d, f = (x, n=1) => x.toFixed(n);
+  if (m.psRed > 26) w.push({sev:'crit', t:'Kolbengeschwindigkeit zu hoch', d:`${f(m.psRed)} m/s bei ${c.redline} rpm. Über ~26 m/s flattern die Ventile und Pleuel können reissen. Hub kürzer oder Drehzahlgrenze runter.`});
+  else if (m.psRed > 23) w.push({sev:'warn', t:'Kolbengeschwindigkeit hoch', d:`${f(m.psRed)} m/s bei der Drehzahlgrenze, das ist Rennmotor-Niveau. Geht, belastet aber Pleuel und Ventiltrieb.`});
+  if (m.knockHopeless) w.push({sev:'crit', t:'Klopft sogar ohne Frühzündung', d:'Verdichtung, Ladedruck oder Sprit passen gar nicht zusammen: Selbst wenn die Kerze erst ganz oben zündet, klopft er. Verdichtung oder Ladedruck deutlich runter, oder E85/Methanol.'});
+  else if (m.knockLimited) w.push({sev: m.maxRetard > 6 ? 'crit' : 'warn', t:'Motor klopft', d:`Ab ${m.knockFrom} rpm würde er klopfen. Der Klopfsensor nimmt bis zu ${f(m.maxRetard)}° Zündung zurück, das kostet Leistung${m.maxRetard > 6 ? ' und macht das Abgas sehr heiss' : ''}. Weniger Zündung, Verdichtung oder Ladedruck – oder klopffesterer Sprit.`});
+  if (c.lambda > 1.0) w.push({sev:'crit', t:'Zu mager unter Volllast', d:`λ ${f(c.lambda,2)}: zu wenig Sprit. Die Verbrennung wird sehr heiss, Kolben und Ventile können schmelzen. Unter Volllast λ 0.80–0.90 fahren.`});
+  else if (c.lambda > 0.93) w.push({sev:'warn', t:'Gemisch eher mager', d:`λ ${f(c.lambda,2)} unter Volllast ist grenzwertig${c.turbo ? ', mit Turbo gefährlich' : ''}. Etwas fetter (0.85–0.88) bringt mehr Leistung und kühlt.`});
+  if (c.lambda < 0.78) w.push({sev:'info', t:'Sehr fett', d:'Viel Sprit verpufft unverbrannt, Leistung sinkt leicht, Zündkerzen verrussen.'});
+  if (m.maxBmep > 30) w.push({sev:'crit', t:'Zylinderdruck extrem', d:`Mitteldruck ${f(m.maxBmep)} bar. Pleuel, Kolben und Kopfdichtung halten das nicht lange.`});
+  else if (m.maxBmep > 23) w.push({sev:'warn', t:'Zylinderdruck sehr hoch', d:`Mitteldruck ${f(m.maxBmep)} bar. Serienteile sind meist für unter 20 bar gebaut.`});
+  if (m.maxEgt > 1000) w.push({sev:'warn', t:'Abgas sehr heiss', d:`Bis ${Math.round(m.maxEgt)} °C. Ursache: zu wenig Zündung, mageres Gemisch oder viel Ladedruck.`});
+  if (m.tbAtRed < 0.9) w.push({sev:'warn', t:'Ansaugung zu klein', d:`Bei ${c.redline} rpm verliert der Motor ${Math.round((1-m.tbAtRed)*100)}% Luft an der Drosselklappe. Er erstickt oben raus.`});
+  if (c.redline > m.peakPSRpm + 1200) w.push({sev:'info', t:'Dreht über die Leistungsspitze hinaus', d:`Die meiste Leistung hat er bei ${m.peakPSRpm} rpm. Darüber wird er nur lauter, nicht schneller. Nocke schärfer oder Hub kürzer, wenn er oben mehr können soll.`});
+  if (c.turbo) {
+    if (m.chokeFrom) w.push({sev:'warn', t:'Turbo zu klein', d:`Ab ${m.chokeFrom} rpm schafft der Lader nicht mehr genug Luft, der Ladedruck bricht ein.`});
+    if (m.boostFrom && m.boostFrom > 0.7*c.redline) w.push({sev:'warn', t:'Turbo zu gross', d:`Voller Ladedruck erst ab ${m.boostFrom} rpm. Darunter fühlt er sich schwach an (Turboloch).`});
+    if (!m.boostFrom) w.push({sev:'warn', t:'Ladedruck kommt nie ganz', d:'Der Lader erreicht den Zieldruck im ganzen Drehzahlband nicht.'});
+    if (c.cr > 10.5) w.push({sev:'warn', t:'Verdichtung hoch für Turbo', d:`${f(c.cr)}:1 mit Ladedruck gibt schnell Klopfen. Turbomotoren fahren meist 8.5–9.5:1.`});
+    if (!c.ic && c.boost > 0.5) w.push({sev:'info', t:'Ohne Ladeluftkühler', d:'Die verdichtete Luft ist heiss: weniger Sauerstoff, mehr Klopfgefahr.'});
+  }
+  if (c.redline > 15000) w.push({sev:'info', t:'Ventile am Limit', d:'Über ca. 15\'000 rpm schaffen normale Ventilfedern es nicht mehr, die Ventile rechtzeitig zu schliessen. F1-Motoren schliessen sie darum mit Druckluft statt mit Federn (pneumatische Ventile).'});
+  if (d.overlap > 70) w.push({sev:'info', t:'Sehr unruhiger Leerlauf', d:`${Math.round(d.overlap)}° Ventilüberschneidung. Klingt böse, läuft aber im Leerlauf schlecht.`});
+  return w;
+}
+
+if (typeof module !== 'undefined') module.exports = {effTb, LAYOUTS, FUELS, MUFFLERS, TURBOS, LIMITS, clampCfg, derive, veBase, boostSS, point, curve, bestNoKnockPS};
+
+// ===== Fahrphysik: Standardauto (1350 kg, Allrad, 7 Gänge, Sportreifen) =====
+const CAR = {mass:1350, rw:0.33, eff:0.88, mu:1.2, cda:0.8, crr:0.012, ratios:[3.2, 2.25, 1.7, 1.36, 1.12, 0.93, 0.78], shiftTime:0.18};
+const resist = v => 0.5*1.2*CAR.cda*v*v + CAR.crr*CAR.mass*9.81;
+function carSetup(c, m) {
+  const d = m.d, R = CAR.ratios, g = 9.81;
+  const tqAt = (rpm, bf) => { const r = Math.max(800, rpm); const pr = 1 + (boostSS(c, d, r).pr - 1)*bf; return point(c, d, r, pr); };
+  const P = m.peakPS/1.35962*1000*CAR.eff;
+  let lo = 1, hi = 250;
+  for (let i = 0; i < 50; i++) { const mid = (lo + hi)/2; if (resist(mid)*mid > P) hi = mid; else lo = mid; }
+  const vA = lo;
+  const fd = m.peakPSRpm*2*Math.PI*CAR.rw/(60*R[R.length-1]*vA);
+  const rpmOf = (v, gi) => v/CAR.rw*R[gi]*fd*60/(2*Math.PI);
+  const force = (rpm, gi) => tqAt(rpm, 1).tq*R[gi]*fd*CAR.eff/CAR.rw;
+  const shift = R.slice(0, -1).map((r, gi) => {
+    for (let rpm = 2000; rpm <= c.redline; rpm += 50) if (force(rpm*R[gi+1]/R[gi], gi+1) >= force(rpm, gi)) return rpm;
+    return c.redline;
+  });
+  const grip = CAR.mu*CAR.mass*g;
+  let vTop = 0;
+  for (let v = 5; v < 160; v += 0.5) {
+    let best = 0;
+    for (let gi = 0; gi < R.length; gi++) { const r = rpmOf(v, gi); if (r > c.redline || r < 1500) continue; best = Math.max(best, Math.min(grip, force(r, gi))); }
+    if (best >= resist(v)) vTop = v; else if (vTop > 0) break;
+  }
+  return {R, fd, rpmOf, tqAt, shift, vTop, grip, launch:Math.min(c.redline*0.75, Math.max(2500, m.peakTqRpm*0.9))};
+}
+function raceInit(c, m) { const cs = carSetup(c, m); return {cs, t:0, x:0, v:0, gi:0, shiftT:0, bf:c.turbo ? 0.35 : 1, cut:false, rpm:cs.launch, spin:false, sp:{}, p:null, vmax:0}; }
+function raceTick(st, c, dt) {
+  const cs = st.cs, R = cs.R, tur = c.turbo ? TURBOS[c.tsize] : null;
+  let F = 0; st.spin = false; st.p = null;
+  const wheel = cs.rpmOf(st.v, st.gi);
+  if (st.shiftT > 0) {
+    st.shiftT -= dt; st.rpm += (Math.max(wheel, 1000) - st.rpm)*Math.min(1, dt*30);
+    if (tur) st.bf *= Math.exp(-dt/0.8);
+  } else {
+    st.rpm = Math.max(wheel, st.gi === 0 ? cs.launch : 1000);
+    if (st.rpm >= c.redline) st.cut = true; else if (st.rpm < c.redline - 150) st.cut = false;
+    if (tur) st.bf += (1 - st.bf)*Math.min(1, dt/tur.tau);
+    const p = cs.tqAt(Math.min(st.rpm, c.redline), st.bf); st.p = p;
+    if (!st.cut) { F = p.tq*R[st.gi]*cs.fd*CAR.eff/CAR.rw; if (F > cs.grip) { st.spin = true; F = cs.grip; } }
+  }
+  st.v = Math.max(0, st.v + (F - resist(st.v))/(CAR.mass*1.05)*dt); st.x += st.v*dt; st.t += dt;
+  const kmh = st.v*3.6, sp = st.sp; st.vmax = Math.max(st.vmax, kmh);
+  if (!sp.t100 && kmh >= 100) sp.t100 = st.t;
+  if (!sp.t200 && kmh >= 200) sp.t200 = st.t;
+  if (!sp.t300 && kmh >= 300) sp.t300 = st.t;
+  if (!sp.qm && st.x >= 402.34) sp.qm = {t:st.t, v:kmh};
+  if (!sp.km && st.x >= 1000) sp.km = st.t;
+}
+function raceShift(st) { if (st.gi < st.cs.R.length - 1 && st.shiftT <= 0) { st.gi++; st.shiftT = CAR.shiftTime; st.cut = false; return true; } return false; }
+function raceDone(st) { const last = st.gi >= st.cs.R.length - 1; return st.t > 90 || (st.x >= 402.34 && (st.v >= st.cs.vTop*0.985 || (last && st.cut && st.t > 12) || st.x >= 12000)); }
+// Automatisch perfekt geschaltet (für Kennzahlen)
+function accel(c, m) {
+  const st = raceInit(c, m);
+  while (!raceDone(st)) { raceTick(st, c, 0.01); if (st.shiftT <= 0 && st.gi < st.cs.R.length - 1 && st.rpm >= st.cs.shift[st.gi]) raceShift(st); }
+  return {t100:st.sp.t100 || null, t200:st.sp.t200 || null, t300:st.sp.t300 || null, qm:st.sp.qm || null, vTop:st.cs.vTop*3.6};
+}
+if (typeof module !== 'undefined') Object.assign(module.exports, {accel, carSetup, raceInit, raceTick, raceShift, raceDone, CAR});
+
+// ===== Inhalte: Stufen, Regler, Erklärungen, Aufgaben, Vorlagen =====
+const DEFAULT_CFG = {name:'Mein Motor', layout:'R4', bore:81, stroke:77.4, redline:6800, cr:10.5, dur:248, lsa:112, adv:30, fuel:'gas', lambda:0.88, tb:55, prim:70, muffler:0, turbo:false, boost:0.8, tsize:1, ic:true, tbAuto:true};
+
+const STAGES = [
+  {n:1, title:'Grundlagen', intro:'Hubraum = Bohrung × Hub × Anzahl Zylinder. Mehr Hubraum heisst mehr Luft pro Umdrehung und damit mehr Drehmoment. Leistung ist Drehmoment × Drehzahl. Darum zählt auch, wie hoch der Motor drehen kann.'},
+  {n:2, title:'Verdichtung & Nockenwelle', intro:'Die Nockenwelle entscheidet, bei welcher Drehzahl der Motor am besten atmet. Die Verdichtung entscheidet, wie viel Arbeit er aus jeder Füllung holt.'},
+  {n:3, title:'Zündung & Sprit', intro:'Hier fängt Tuning an. Zündzeitpunkt und Gemisch holen Leistung raus, bis der Motor klopft. Klopfen ist die wichtigste Grenze beim Tunen.'},
+  {n:4, title:'Ansaugung & Abgas', intro:'Luft muss rein und wieder raus. Engstellen kosten Leistung. Rohrlängen verschieben, wo der Motor am stärksten ist, und sie formen den Klang.'},
+  {n:5, title:'Turbo', intro:'Der Turbo nutzt die Energie im Abgas, um Luft in den Motor zu pressen. Das gibt viel Leistung, bringt aber Turboloch, Hitze und Klopfgefahr mit.'},
+  {n:6, title:'Meister', intro:'Alles ist offen. Bau, was du willst, und teile deinen Motor als Code.'},
+];
+
+const LAYOUT_OPTS = Object.keys(LAYOUTS).map(k => [k, LAYOUTS[k].name]);
+const CONTROLS = [
+  {k:'layout', st:1, type:'select', label:'Bauform', opts:LAYOUT_OPTS},
+  {k:'bore', st:1, label:'Bohrung', min:60, max:110, step:0.5, unit:'mm', dec:1},
+  {k:'stroke', st:1, label:'Hub', min:35, max:110, step:0.5, unit:'mm', dec:1},
+  {k:'redline', st:1, label:'Drehzahlgrenze', min:3500, max:20000, step:100, unit:'rpm', dec:0},
+  {k:'cr', st:2, label:'Verdichtung', min:7.5, max:15, step:0.1, unit:':1', dec:1},
+  {k:'dur', st:2, label:'Nocken-Öffnungsdauer', min:220, max:360, step:1, unit:'°', dec:0},
+  {k:'lsa', st:2, label:'Nocken-Spreizung', min:102, max:120, step:1, unit:'°', dec:0},
+  {k:'adv', st:3, label:'Max. Frühzündung', min:10, max:50, step:0.5, unit:'° v. OT', dec:1},
+  {k:'fuel', st:3, type:'select', label:'Kraftstoff', opts:Object.keys(FUELS).map(k => [k, FUELS[k].name])},
+  {k:'lambda', st:3, label:'Gemisch (Lambda)', min:0.75, max:1.10, step:0.01, unit:'λ', dec:2},
+  {k:'tb', st:4, label:'Drosselklappe (gesamt)', min:35, max:180, step:1, unit:'mm', dec:0},
+  {k:'prim', st:4, label:'Krümmerlänge', min:20, max:110, step:1, unit:'cm', dec:0},
+  {k:'muffler', st:4, type:'select', label:'Auspuff', opts:MUFFLERS.map((m, i) => [i, m.name])},
+  {k:'turbo', st:5, type:'toggle', label:'Turbolader'},
+  {k:'boost', st:5, label:'Ladedruck', min:0.2, max:2.5, step:0.05, unit:'bar', dec:2, needs:'turbo'},
+  {k:'tsize', st:5, type:'select', label:'Turbogrösse', opts:TURBOS.map((t, i) => [i, t.name]), needs:'turbo'},
+  {k:'ic', st:5, type:'toggle', label:'Ladeluftkühler', needs:'turbo'},
+];
+
+const EXPLAIN = {
+  layout:{was:'Wie viele Zylinder der Motor hat und wie sie angeordnet sind.', mehr:'Mehr Zylinder: mehr Zündungen pro Umdrehung. Läuft ruhiger, klingt höher und glatter, hat aber mehr Reibung und ist schwerer.', weniger:'Weniger Zylinder: rauer, tiefer, pulsierender Ton. Leichter und günstiger.', echt:'V8 Crossplane zündet pro Zylinderbank ungleichmässig. Daher kommt das typische US-Muscle-Car-Blubbern. Flatplane-V8 und V12 kreischen. Boxer mit ungleich langen Krümmern machen das bekannte Subaru-Rumble.'},
+  bore:{was:'Der Durchmesser des Zylinders.', mehr:'Grösser: mehr Hubraum und Platz für grössere Ventile, der Motor atmet bei hoher Drehzahl besser. Die Flamme braucht aber länger durch den Brennraum, darum klopft er leichter.', weniger:'Kleiner: weniger Hubraum, kleinere Ventile, verbrennt schneller und sauberer.', echt:'Ist die Bohrung grösser als der Hub, nennt man das Kurzhuber. Fast alle hochdrehenden Sportmotoren sind so gebaut.'},
+  stroke:{was:'Der Weg, den der Kolben von ganz oben (OT) bis ganz unten (UT) fährt.', mehr:'Länger: mehr Hubraum und kräftig von unten raus. Der Kolben muss aber schneller fahren, und das begrenzt die Drehzahl.', weniger:'Kürzer: dreht höher, braucht aber Drehzahl für seine Leistung.', echt:'Kolbengeschwindigkeit = 2 × Hub × Drehzahl. Serienmotoren liegen bei 15–20 m/s, Rennmotoren gehen bis ca. 25 m/s.'},
+  redline:{was:'Ab dieser Drehzahl unterbricht der Begrenzer die Zündung.', mehr:'Höher bringt nur dann mehr Leistung, wenn der Motor oben noch genug Luft bekommt (Nocke, Ansaugung). Sonst wird er nur lauter.', weniger:'Tiefer schont den Motor, kostet aber Leistung, wenn die Spitze weiter oben liegt.', echt:'Schau im Diagramm, wo die gelbe Leistungskurve oben ist. Die Drehzahlgrenze gehört etwas dahinter.'},
+  cr:{was:'Wie stark das Gemisch zusammengedrückt wird. 10:1 heisst: auf ein Zehntel des Volumens.', mehr:'Höher: besserer Wirkungsgrad, also mehr Leistung und weniger Verbrauch. Aber die Klopfgefahr steigt stark.', weniger:'Tiefer: verträgt mehr Zündung und Ladedruck, ist aber etwas weniger effizient.', echt:'Saugmotoren fahren meist 10–13:1, Turbomotoren 8.5–9.5:1. Mit E85 oder Methanol geht mehr.'},
+  dur:{was:'Wie lange die Ventile offen sind, gemessen in Grad Kurbelwinkel.', mehr:'Länger («scharfe Nocke»): mehr Luft bei hoher Drehzahl, die Leistungsspitze wandert nach oben. Unten raus wird er schwach, im Leerlauf unruhig.', weniger:'Kürzer: kräftig von unten, aber oben ist früh Schluss.', echt:'Serienmotor ca. 230–250°, Sportnocke 260–280°, Rennnocke 290° und mehr.'},
+  lsa:{was:'Der Abstand zwischen den Spitzen der Einlass- und der Auslassnocke.', mehr:'Weiter (114°+): weniger Überschneidung, ruhiger Leerlauf, breites Drehmoment. Gut für Turbo.', weniger:'Enger (104–108°): mehr Überschneidung, spitzere Leistung und der typische «lopey» Leerlauf.', echt:'Überschneidung = Öffnungsdauer − 2 × Spreizung. In der Zeit sind Ein- und Auslass gleichzeitig offen.'},
+  adv:{was:'Wie viele Grad vor dem oberen Totpunkt (OT) die Zündkerze zündet, bei hoher Drehzahl. Bei tiefer Drehzahl zündet die App automatisch später.', mehr:'Früher: mehr Leistung bis zum Optimum (MBT). Danach drückt der Druck gegen den hochfahrenden Kolben und der Motor klopft.', weniger:'Später: sicher vor Klopfen, aber Leistung geht verloren und das Abgas wird heiss.', echt:'Rot im Diagramm heisst: Dort nimmt der Klopfsensor Zündung zurück. Der beste Wert liegt knapp vor dem roten Bereich.'},
+  fuel:{was:'Welcher Sprit verbrannt wird.', mehr:'E85 und Methanol sind viel klopffester und kühlen die Luft beim Verdampfen. Darum vertragen sie mehr Zündung, Verdichtung und Ladedruck.', weniger:'Benzin hat pro Liter am meisten Energie und ist überall erhältlich.', echt:'E85 braucht ca. 30 % mehr Sprit, Methanol etwa doppelt so viel. Methanol ist giftig und kommt vor allem im Rennsport zum Einsatz.'},
+  lambda:{was:'Das Verhältnis von Luft zu Sprit. λ 1 heisst: genau so viel Luft, wie zum Verbrennen gebraucht wird (bei Benzin 14.7 kg Luft auf 1 kg Sprit).', mehr:'Magerer (über 1): spart in Teillast Sprit, unter Volllast wird es aber sehr heiss. Die Kolben können schmelzen.', weniger:'Fetter (unter 1): Die meiste Leistung gibt es bei ca. 0.87. Turbomotoren fahren 0.75–0.82, weil der Sprit kühlt.', echt:'Das Steuergerät misst λ mit der Lambdasonde im Auspuff. Beim Tunen wird das sogenannte Kennfeld angepasst.'},
+  tb:{was:'Der Querschnitt, durch den die Luft angesaugt wird. Bei mehreren Drosselklappen zählt die Summe.', mehr:'Grösser bringt nur so lange mehr, bis die Klappe nicht mehr bremst. Danach ändert sich nichts mehr.', weniger:'Zu klein: Der Motor erstickt oben raus, die Leistung bricht ab.', echt:'Hochdrehende Motoren haben oft eine Drosselklappe pro Zylinder (Einzeldrosselklappen). Das ist auch der Grund für ihr typisches Ansaugröcheln.'},
+  prim:{was:'Die Länge der Rohre von jedem Zylinder bis zum Sammler. Die Druckwelle läuft durchs Rohr zurück und hilft, den Zylinder leer zu saugen, aber nur bei einer bestimmten Drehzahl.', mehr:'Länger: Der Bonus kommt bei tieferer Drehzahl, also mehr Drehmoment unten. Der Klang wird tiefer.', weniger:'Kürzer: Der Bonus kommt weit oben. Der Klang wird heller und kreischender.', echt:'Darum haben Rennmotoren lange, gleich lange Krümmer, die wie Spaghetti aussehen.'},
+  muffler:{was:'Wie stark der Schalldämpfer dämpft.', mehr:'Mehr Dämpfung: leiser und dumpfer, dazu etwas Gegendruck und dadurch weniger Leistung.', weniger:'Weniger Dämpfung: laut, hell, mit Knallen im Schiebebetrieb. Ein Straight Pipe ist auf der Strasse illegal.', echt:'In der Schweiz sind die Lärmvorschriften streng. Nachrüst-Auspuffe brauchen eine Typengenehmigung.'},
+  turbo:{was:'Das Abgas treibt eine Turbine an. Auf derselben Welle sitzt ein Verdichter, der Luft in den Motor presst.', mehr:'Mit Turbo: mehr Luft, also mehr Sprit und viel mehr Leistung bei gleichem Hubraum.', weniger:'Ohne Turbo (Saugmotor): direkte Gasannahme, kein Turboloch, einfacher.', echt:'Heute haben fast alle neuen Autos einen Turbo. So kommt ein kleiner Motor auf viel Leistung bei wenig Verbrauch.'},
+  boost:{was:'Der Überdruck, mit dem der Turbo die Luft reindrückt. Das Wastegate begrenzt ihn.', mehr:'Mehr Ladedruck: mehr Leistung. 1 bar heisst ungefähr doppelt so viel Luft wie ein Saugmotor. Aber auch mehr Klopfen, Hitze und Zylinderdruck.', weniger:'Weniger: schonender, klopft weniger.', echt:'Serien-Turbomotoren fahren 0.8–1.5 bar. Tuner drehen den Ladedruck hoch und passen Zündung und Gemisch daran an.'},
+  tsize:{was:'Wie gross Turbine und Verdichter sind. «Twin» heisst zwei grosse Lader, je einer pro Zylinderbank – für grosse Motoren ab ca. 4 Liter.', mehr:'Grösser: viel Luft bei hoher Drehzahl, aber er braucht lange, bis er dreht. Das ist das Turboloch.', weniger:'Kleiner: Der Ladedruck ist sofort da, aber oben bekommt der Lader nicht genug Luft durch und erstickt.', echt:'Probier es auf dem Prüfstand: Vollgas geben und zuschauen, wie lange der Ladedruck braucht.'},
+  ic:{was:'Ein Kühler für die Luft, die der Turbo verdichtet hat.', mehr:'Mit Kühler: kühlere und dichtere Luft, mehr Leistung, weniger Klopfen.', weniger:'Ohne: Die Luft wird beim Verdichten heiss (wie eine Velopumpe) und klopft schneller.', echt:'Er sitzt meist vorne hinter der Stossstange, damit Fahrtwind durchströmt.'},
+};
+
+// Aufgaben: f(cfg, metrics, flags) -> bool
+const TASKS = {
+  1:[
+    {id:'s1a', t:'Starte den Motor und dreh ihn in den Begrenzer.', f:(c, m, F) => F.limiter},
+    {id:'s1b', t:'Bau einen Motor mit über 250 PS.', f:(c, m) => m.peakPS > 250},
+    {id:'s1c', t:'Drehzahlgrenze mindestens 9000 rpm, Kolbengeschwindigkeit aber unter 22 m/s.', f:(c, m) => c.redline >= 9000 && m.psRed < 22},
+  ],
+  2:[
+    {id:'s2a', t:'Erreiche 110 PS pro Liter.', f:(c, m) => m.psPerL >= 110},
+    {id:'s2b', t:'Lass einen Motor mit über 60° Überschneidung im Leerlauf laufen und hör auf den Lope.', f:(c, m, F) => F.lopeIdle},
+    {id:'s2c', t:'Bau einen Durchzugsmotor: Drehmomentspitze unter 3800 rpm.', f:(c, m) => m.peakTqRpm < 3800},
+  ],
+  3:[
+    {id:'s3a', t:'Stell die Zündung ein: kein Klopfen und höchstens 2 % unter der bestmöglichen Leistung.', f:(c, m) => !m.knockLimited && m.peakPS >= 0.98*bestNoKnockCached(c)},
+    {id:'s3b', t:'Fahr eine Verdichtung von 13:1 oder mehr ohne Klopfen.', f:(c, m) => c.cr >= 13 && !m.knockLimited},
+    {id:'s3c', t:'Stell das Gemisch über λ 1.0 und lies die Warnung.', f:(c) => c.lambda > 1.0},
+  ],
+  4:[
+    {id:'s4a', t:'Verschieb die Drehmomentspitze nur mit der Krümmerlänge um mindestens 500 rpm.', f:(c, m, F) => F.primShift},
+    {id:'s4b', t:'Würg den Motor mit der Drosselklappe ab: mindestens 15 % Leistungsverlust.', f:(c, m) => m.tbLoss >= 0.15},
+    {id:'s4c', t:'Mit Straight Pipe in den Begrenzer drehen.', f:(c, m, F) => F.straightLimiter},
+  ],
+  5:[
+    {id:'s5a', t:'Prüfstand an, Vollgas, und mit Turbo den vollen Ladedruck erreichen.', f:(c, m, F) => F.fullBoost},
+    {id:'s5b', t:'Fahr mindestens 1.0 bar Ladedruck ohne Klopfen.', f:(c, m) => c.turbo && c.boost >= 1.0 && !m.knockLimited},
+    {id:'s5c', t:'Hol über 400 PS aus höchstens 2.5 Litern.', f:(c, m) => m.peakPS > 400 && m.d.disp <= 2.5},
+  ],
+  6:[
+    {id:'s6a', t:'Bau einen Motor mit über 600 PS ganz ohne Warnung.', f:(c, m) => m.peakPS > 600 && !m.warnings.some(w => w.sev !== 'info')},
+    {id:'s6b', t:'Über 200 PS pro Liter ganz ohne Warnung.', f:(c, m) => m.psPerL > 200 && !m.warnings.some(w => w.sev !== 'info')},
+    {id:'s6c', t:'Kopier deinen Motor als Code.', f:(c, m, F) => F.exported},
+  ],
+};
+
+let _bnkKey = '', _bnkVal = 0;
+function bestNoKnockCached(c) {
+  const k = JSON.stringify(Object.assign({}, c, {adv:0, name:''}));
+  if (k !== _bnkKey) { _bnkKey = k; _bnkVal = bestNoKnockPS(c); }
+  return _bnkVal;
+}
+
+const PRESETS = [
+  {name:'Startmotor 1.6 R4', cfg:DEFAULT_CFG},
+  {name:'Hochdrehzahl-R4 (2.0)', cfg:{layout:'R4', bore:87, stroke:84, redline:8800, cr:11.7, dur:285, lsa:110, adv:31, fuel:'gas', lambda:0.87, tb:64, prim:45, muffler:1, turbo:false, boost:0.8, tsize:1, ic:true}},
+  {name:'Reihen-6 Turbo (3.0)', cfg:{layout:'R6', bore:86, stroke:86, redline:7000, cr:8.5, dur:250, lsa:114, adv:20, fuel:'gas', lambda:0.80, tb:75, prim:60, muffler:1, turbo:true, boost:1.0, tsize:2, ic:true}},
+  {name:'Boxer-4 Turbo (2.5)', cfg:{layout:'B4', bore:99.5, stroke:79, redline:7000, cr:8.2, dur:248, lsa:114, adv:20, fuel:'gas', lambda:0.80, tb:70, prim:65, muffler:1, turbo:true, boost:1.0, tsize:1, ic:true}},
+  {name:'US-V8 Muscle (6.2)', cfg:{layout:'V8C', bore:103.25, stroke:92, redline:6600, cr:10.5, dur:262, lsa:110, adv:32, fuel:'gas', lambda:0.87, tb:115, prim:75, muffler:1, turbo:false, boost:0.8, tsize:1, ic:true}},
+  {name:'Flatplane-V8 (4.5)', cfg:{layout:'V8F', bore:94, stroke:81, redline:9000, cr:12.5, dur:280, lsa:112, adv:27, fuel:'gas', lambda:0.87, tb:110, prim:48, muffler:2, turbo:false, boost:0.8, tsize:1, ic:true}},
+  {name:'V10 Hochdrehzahl (4.8)', cfg:{layout:'V10', bore:88, stroke:79, redline:9000, cr:12, dur:285, lsa:112, adv:30, fuel:'gas', lambda:0.87, tb:120, prim:50, muffler:2, turbo:false, boost:0.8, tsize:1, ic:true}},
+  {f1:true, era:'2000–2005', info:'Der lauteste F1-Motor aller Zeiten. Kreischt bis 19\'000 rpm, weil Kolben und Hub winzig sind. Gilt bei vielen Fans als bester F1-Sound.', name:'F1 V10 (2005, 3.0)', cfg:{layout:'V10', bore:98, stroke:39.7, redline:19000, cr:12, dur:360, lsa:104, adv:29, fuel:'gas', lambda:0.87, tb:180, prim:23, muffler:3, turbo:false, boost:0.8, tsize:1, ic:true}},
+  {f1:true, era:'2006–2013', info:'Kleiner als der V10, die Drehzahl wurde per Regel auf 18\'000 rpm begrenzt. Flache Kurbelwelle wie bei Ferrari-Strassen-V8, darum der helle, harte Ton.', name:'F1 V8 (2010, 2.4)', cfg:{layout:'V8F', bore:98, stroke:39.7, redline:18000, cr:12, dur:360, lsa:104, adv:29, fuel:'gas', lambda:0.87, tb:180, prim:23, muffler:3, turbo:false, boost:0.8, tsize:1, ic:true}},
+  {f1:true, era:'1989–1995', info:'Der letzte V12 der Formel 1, gebaut von Ferrari. Weicher, singender Ton durch zwölf gleichmässige Zündungen pro zwei Umdrehungen.', name:'F1 V12 (1995, 3.0)', cfg:{layout:'V12', bore:86, stroke:43, redline:17500, cr:13, dur:345, lsa:104, adv:28, fuel:'gas', lambda:0.87, tb:180, prim:26, muffler:3, turbo:false, boost:0.8, tsize:1, ic:true}},
+  {f1:true, era:'seit 2014', info:'Heutige Formel 1: kleiner Turbo-V6 plus Elektromotor. Der Verbrenner allein hat echt rund 850 PS. Leiser und tiefer als die alten Sauger, weil der Turbo das Abgas dämpft.', name:'F1 V6 Turbo (2014+, 1.6)', cfg:{layout:'V6', bore:80, stroke:53, redline:12000, cr:9, dur:320, lsa:110, adv:18, fuel:'gas', lambda:0.78, tb:110, prim:40, muffler:3, turbo:true, boost:1.25, tsize:2, ic:true}},
+  {name:'Monster V12 (8.0 Twin-Turbo)', cfg:{layout:'V12', bore:100, stroke:85, redline:8100, cr:10.5, dur:304, lsa:110, adv:27.5, fuel:'meth', lambda:0.84, tb:180, prim:40.5, muffler:3, turbo:true, boost:1.0, tsize:3, ic:true}},
+  {name:'V12 Gran Turismo (6.5)', cfg:{layout:'V12', bore:95, stroke:76, redline:8600, cr:12, dur:275, lsa:112, adv:29, fuel:'gas', lambda:0.87, tb:140, prim:46, muffler:2, turbo:false, boost:0.8, tsize:1, ic:true}},
+];
+
+// ===== Geführte Lektionen =====
+// check(c, m, flags, startCfg) ; after(c, m, startCfg, startMetrics) -> HTML
+const LESSONS = {
+  1: [
+    {t:'Motor starten', text:'Drück <b>START</b>. Der Anlasser dreht den Motor, bis er von selbst läuft. Dann hältst du die <b>Leertaste</b> gedrückt (oder den GAS-Knopf). Loslassen heisst Gas weg.', ctl:[], try:'Starte den Motor und gib so lange Vollgas, bis die Nadel an der roten Linie anschlägt.', check:(c, m, F) => F.limiter, after:() => 'An der roten Linie schaltet der <b>Begrenzer</b> kurz die Zündung ab, damit der Motor nicht zu schnell dreht. Darum stottert er dort.'},
+    {t:'Das Diagramm lesen', text:'Unter dem Drehzahlmesser ist der <b>Prüfstand</b>. Die <b class="c-tq">blaue Linie</b> ist das <b>Drehmoment</b>: wie kräftig der Motor dreht. Die <b class="c-pw">gelbe Linie</b> ist die <b>Leistung</b> in PS: Kraft mal Drehzahl.', ctl:[], try:'Fahr mit der Maus über das Diagramm (oder tipp drauf). Bei welcher Drehzahl hat der Motor am meisten PS?', check:(c, m, F) => F.hovered, after:(c, m) => `Am meisten Leistung hat er bei <b>${fmt(m.peakPSRpm)} rpm</b> (gelber Punkt): ${fmt(m.peakPS)} PS. Darüber geht ihm die Luft aus. Ein Motor ist also nicht überall gleich stark.`},
+    {t:'Hub', text:'Der <b>Hub</b> ist der Weg, den der Kolben im Zylinder hoch und runter fährt. Längerer Hub heisst mehr Platz im Zylinder, also mehr <b>Hubraum</b>. Mehr Hubraum saugt mehr Luft an, und mehr Luft verbrennt mehr Sprit.', ctl:['stroke'], sweep:{k:'stroke', span:10}, try:'Verschieb den Hub um mindestens 10 mm (zum Beispiel von 77 auf 90 mm) und schau auf Hubraum und Kolbengeschwindigkeit.', afterSweep:(lo, hi) => `Hub ${fmt(lo.v, 1)} → ${fmt(hi.v, 1)} mm: Hubraum ${fmt(lo.m.d.disp, 2)} → <b>${fmt(hi.m.d.disp, 2)} L</b>, Leistung ${fmt(lo.m.peakPS)} → <b>${fmt(hi.m.peakPS)} PS</b>. Aber der Kolben fährt mit langem Hub schneller: ${fmt(lo.m.psRed, 1)} → ${fmt(hi.m.psRed, 1)} m/s. Wird er zu schnell, reisst irgendwann ein Pleuel. Darum kann ein langer Hub nicht beliebig hoch drehen.`},
+    {t:'Bohrung', text:'Die <b>Bohrung</b> ist der Durchmesser des Zylinders. Auch eine grössere Bohrung gibt mehr Hubraum.', ctl:['bore'], sweep:{k:'bore', span:6}, try:'Verschieb die Bohrung um mindestens 6 mm (grösser oder kleiner) und vergleich die Kolbengeschwindigkeit mit dem Hub-Schritt.', afterSweep:(lo, hi) => `Bohrung ${fmt(lo.v, 1)} → ${fmt(hi.v, 1)} mm: Hubraum ${fmt(lo.m.d.disp, 2)} → <b>${fmt(hi.m.d.disp, 2)} L</b>, Leistung ${fmt(lo.m.peakPS)} → <b>${fmt(hi.m.peakPS)} PS</b>. Die Kolbengeschwindigkeit bleibt aber gleich (${fmt(hi.m.psRed, 1)} m/s), weil sich der Hub nicht ändert. Darum haben Sportmotoren meist eine grosse Bohrung und einen kurzen Hub.`},
+    {t:'Höher drehen', text:'<b>Leistung = Drehmoment × Drehzahl.</b> Dreht der Motor höher, sollte er also mehr Leistung haben. Probier es aus.', ctl:['redline'], try:'Stell die Drehzahlgrenze auf mindestens 8000 rpm.', check:c => c.redline >= 8000, after:(c, m, s, m0) => `Leistung ${fmt(m0.peakPS)} → ${fmt(m.peakPS)} PS. ${m.peakPS - m0.peakPS < 10 ? 'Kaum mehr!' : 'Etwas mehr.'} Oben bekommt der Motor nicht genug Luft, deshalb fällt die gelbe Kurve dort ab. Hohe Drehzahl bringt nur etwas, wenn der Motor dort auch atmen kann. Das lernst du in Stufe 2 mit der Nockenwelle.`},
+    {t:'Mehr Zylinder', text:'Die <b>Bauform</b> sagt, wie viele Zylinder es gibt und wie sie stehen: in einer Reihe, als V oder flach gegenüber (Boxer).', ctl:['layout'], try:'Wähl «V8 Crossplane», starte und hör hin.', check:c => c.layout === 'V8C', after:(c, m) => `Doppelt so viele Zylinder heisst doppelt so viel Hubraum: jetzt ${fmt(m.d.disp, 2)} L und ${fmt(m.peakPS)} PS. Der V8 Crossplane <b>blubbert</b>, weil jede Zylinderseite ungleichmässig zündet. Hör dir auch V12 und Boxer-4 an.`},
+  ],
+  2: [
+    {t:'Verdichtung', text:'Bevor es zündet, drückt der Kolben das Luft-Sprit-Gemisch zusammen. Die <b>Verdichtung</b> sagt, wie stark: 10:1 heisst auf ein Zehntel. Stärker zusammengedrückt verbrennt es wirkungsvoller.', ctl:['cr'], try:'Stell die Verdichtung auf mindestens 12:1.', check:c => c.cr >= 12, after:(c, m, s, m0) => `${fmt(m0.peakPS)} → <b>${fmt(m.peakPS)} PS</b>, ohne mehr Hubraum. Ganz gratis ist das nicht: Bei zu viel Verdichtung klopft der Motor. Das kommt in Stufe 3.`},
+    {t:'Nockenwelle', text:'Die <b>Nockenwelle</b> öffnet die Ventile. Die <b>Öffnungsdauer</b> sagt, wie lange sie offen bleiben. Unter dem Prüfstand siehst du jetzt die <b>Ventilsteuerzeiten</b>: blau der Auslass, gelb der Einlass.', ctl:['dur'], try:'Stell die Öffnungsdauer auf mindestens 285°. Schau dabei auf die Ventilkurven und auf die gelbe Leistungskurve.', check:c => c.dur >= 285, after:(c, m, s, m0) => `Die Ventile sind länger offen, deshalb bekommt der Motor bei hoher Drehzahl mehr Luft. Die Leistungsspitze ist von ${fmt(m0.peakPSRpm)} auf <b>${fmt(m.peakPSRpm)} rpm</b> gewandert. Dafür ist er unten schwächer: Vergleich links mit der gestrichelten Linie.`},
+    {t:'Jetzt lohnt Drehzahl', text:'Mit der langen Nocke bekommt der Motor auch oben genug Luft. Jetzt bringt hohe Drehzahl wirklich etwas.', ctl:['redline', 'stroke'], try:'Stell die Drehzahlgrenze auf mindestens 8500 rpm. Kommt eine Warnung zur Kolbengeschwindigkeit, mach den Hub kürzer.', check:(c, m) => c.redline >= 8500 && c.dur >= 275 && m.psRed < 26, after:(c, m) => `${fmt(m.peakPS)} PS bei ${fmt(m.peakPSRpm)} rpm. So funktionieren hochdrehende Sportmotoren: kurzer Hub, scharfe Nocke, hohe Drehzahl.`},
+    {t:'Spreizung und Lope', text:'Die <b>Spreizung</b> ist der Abstand zwischen Einlass- und Auslassnocke. Je enger sie ist, desto länger sind beide Ventile gleichzeitig offen. Diese Zeit heisst <b>Überschneidung</b> (grüner Bereich im Ventildiagramm).', ctl:['lsa'], try:'Stell die Spreizung auf 106° oder weniger. Dann START und im Leerlauf zuhören.', check:c => c.lsa <= 106, after:(c, m) => `Jetzt ${fmt(m.d.overlap)}° Überschneidung. Im Leerlauf läuft er unruhig und stottert im Takt. Das nennt man <b>Lope</b>, typisch für Rennmotoren und Muscle Cars.`},
+  ],
+  3: [
+    {t:'Zu früh zünden', text:'Die Zündkerze zündet ein paar Grad <b>bevor</b> der Kolben oben ist, weil das Verbrennen einen Moment braucht. Zündet sie zu früh, explodiert das Gemisch, statt sauber zu brennen. Das nennt man <b>Klopfen</b>.', ctl:['adv'], try:'Stell die Frühzündung auf 45° und gib Vollgas. Hör hin.', check:c => c.adv >= 45, after:(c, m) => m.knockLimited ? `Rot im Diagramm heisst: Ab ${fmt(m.knockFrom)} rpm klopft er. Der Klopfsensor nimmt Zündung zurück und die Leistung sinkt. Im echten Motor zerstört starkes Klopfen die Kolben. Achte auf die Zustandsanzeige!` : 'Er klopft noch nicht, weil die Verdichtung tief ist. Dreh sie in der Werkstatt hoch, dann siehst du es.'},
+    {t:'Die Grenze finden', text:'Tunen heisst: so nah wie möglich an die Grenze, aber nicht darüber.', ctl:['adv'], try:'Finde die Zündung, bei der nichts mehr rot ist und die Leistung am höchsten. Tipp: Das «?» am Regler zeigt dir das Ziel in PS.', check:(c, m) => !m.knockLimited && m.peakPS >= 0.98*bestNoKnockCached(c), after:(c, m) => `${fmt(m.peakPS)} PS ohne Klopfen. Genau das machen Tuner auf dem Prüfstand, nur in viel kleineren Schritten.`},
+    {t:'Besserer Sprit', text:'<b>E85</b> (Ethanol) und <b>Methanol</b> sind klopffester als Benzin und kühlen beim Verdampfen.', ctl:['fuel', 'cr', 'adv'], try:'Wechsle auf E85 und dreh die Verdichtung auf 13:1.', check:c => c.fuel !== 'gas' && c.cr >= 13, after:(c, m) => m.knockLimited ? 'Er klopft noch etwas, nimm ein wenig Zündung zurück. Mit Benzin wäre es bei 13:1 viel schlimmer.' : `${fmt(m.peakPS)} PS bei 13:1 ohne Klopfen. Mit Benzin ginge das kaum. Der Preis: E85 braucht etwa 30 % mehr Sprit.`},
+    {t:'Gemisch (Lambda)', text:'<b>Lambda (λ)</b> ist das Verhältnis von Luft zu Sprit. λ 1 heisst: genau so viel Luft, wie der Sprit zum Verbrennen braucht. Unter 1 ist fett (mehr Sprit), über 1 ist mager.', ctl:['lambda'], try:'Stell das Gemisch auf 1.00 oder mehr und lies die Warnung. Dann stell es zurück auf 0.85–0.90.', check:(c, m, F) => { if (c.lambda >= 1.0) F.lean = true; return F.lean && c.lambda <= 0.9; }, after:() => 'Bei λ 1.00 gab es weniger Leistung und eine Warnung: Mager wird die Verbrennung sehr heiss. Unter Volllast fahren Motoren deshalb fett (0.85–0.88), Turbos sogar noch fetter (0.75–0.82).'},
+  ],
+  4: [
+    {t:'Drosselklappe', text:'Die <b>Drosselklappe</b> ist das Tor für die Luft. Das Gaspedal öffnet sie. Ihr Durchmesser legt fest, wie viel Luft höchstens durchpasst.', ctl:['tb'], try:'Mach die Drosselklappe kleiner als 45 mm und schau auf die Kurve. Dann mach sie wieder so gross, bis der Verlust (siehe «?») unter 3 % liegt.', check:(c, m, F) => { if (c.tb < 45) F.tbSmall = true; return F.tbSmall && m.tbLoss < 0.03; }, after:() => 'Mit der kleinen Klappe ist die Leistung oben eingebrochen: Der Motor hat wie durch einen Strohhalm geatmet. Grösser als nötig bringt aber nichts mehr. Ab einer gewissen Grösse bremst die Klappe einfach nicht mehr.'},
+    {t:'Krümmerlänge', text:'Die Abgasrohre direkt am Motor heissen <b>Krümmer</b>. In ihnen läuft eine Druckwelle hin und zurück. Bei einer bestimmten Drehzahl hilft sie, den Zylinder leer zu saugen.', ctl:['prim'], try:'Ändere die Krümmerlänge um mindestens 30 cm und vergleich die neue Kurve mit der gestrichelten.', check:(c, m, F, s) => Math.abs(c.prim - s.prim) >= 30, after:(c, m, s, m0) => `${Math.abs(m.peakTqRpm - m0.peakTqRpm) >= 150 ? `Die Drehmomentspitze ist von ${fmt(m0.peakTqRpm)} auf <b>${fmt(m.peakTqRpm)} rpm</b> gewandert.` : 'Schau auf die Beule in der blauen Kurve: Sie ist gewandert.'} Lange Rohre geben Kraft unten, kurze Kraft oben. Hör dir auch an, wie sich der Klang verändert.`},
+    {t:'Auspuff', text:'Der <b>Schalldämpfer</b> macht den Motor leiser, bremst das Abgas aber ein wenig.', ctl:['muffler'], try:'Wähl «Straight Pipe», gib Gas und lass dann los.', check:c => c.muffler === 3, after:(c, m, s, m0) => `Laut, rau, und beim Gaswegnehmen knallt es. Leistung: nur ${fmt(Math.max(0, m.peakPS - m0.peakPS))} PS mehr. Auf der Strasse ist das illegal.`},
+  ],
+  5: [
+    {t:'Turbo an', text:'Ein <b>Turbo</b> nutzt das Abgas, um eine Turbine zu drehen. Die treibt einen Verdichter an, der Luft in den Motor presst. Mehr Luft heisst mehr Sprit und damit mehr Leistung.', ctl:['turbo'], try:'Schalte den Turbolader ein.', check:c => c.turbo, after:(c, m) => `Die grüne Linie im Diagramm ist der <b>Ladedruck</b>. Er ist erst ab ${m.boostFrom ? fmt(m.boostFrom) + ' rpm' : 'hoher Drehzahl'} voll da, weil der Turbo genug Abgas braucht. Leistung jetzt: ${fmt(m.peakPS)} PS.`},
+    {t:'Das Turboloch', text:'Ein grosser Turbo bringt viel Luft, braucht aber lange, bis er auf Touren kommt. Spüren kannst du das nur unter Last. Dafür gibt es den Schalter <b>Prüfstand (Last)</b> beim Drehzahlmesser.', ctl:['tsize'], try:'Wähl den grossen Turbo, schalte «Prüfstand (Last)» ein und halte Vollgas, bis der Ladedruck oben ist.', check:(c, m, F) => F.fullBoost && c.tsize >= 2, after:() => 'Gemerkt? Erst passiert wenig, dann kommt der Schub. Das ist das <b>Turboloch</b>. Kleine Turbos reagieren schneller, bekommen oben aber zu wenig Luft durch.'},
+    {t:'Mehr Ladedruck', text:'Der <b>Ladedruck</b> sagt, wie stark der Turbo presst. 1 bar heisst ungefähr doppelt so viel Luft wie ohne Turbo.', ctl:['boost', 'cr', 'adv', 'fuel'], try:'Dreh den Ladedruck auf 1.5 bar, ohne dass er klopft. Hilft: Verdichtung auf ca. 8.5:1, Zündung runter auf ca. 14°, oder E85.', check:(c, m) => c.turbo && c.boost >= 1.5 && !m.knockLimited, after:(c, m) => `${fmt(m.peakPS)} PS. Turbomotoren haben darum eine tiefere Verdichtung und weniger Zündung als Saugmotoren. Sonst macht der Ladedruck das Gemisch klopfanfällig.`},
+    {t:'Ladeluftkühler', text:'Luft wird beim Zusammenpressen heiss, wie bei einer Velopumpe. Heisse Luft hat weniger Sauerstoff und klopft leichter. Der <b>Ladeluftkühler</b> kühlt sie wieder ab.', ctl:['ic'], try:'Schalte den Ladeluftkühler aus und schau auf die Kurve. Dann schalte ihn wieder ein.', check:(c, m, F) => { if (!c.ic) { F.icOff = true; F.icPS = m.peakPS; F.icKnock = m.knockLimited; } return F.icOff && c.ic; }, after:(c, m, s, m0, F) => `Ohne Kühler: ${fmt(F.icPS)} PS${F.icKnock ? ' und Klopfen' : ''}. Mit Kühler: ${fmt(m.peakPS)} PS. Deshalb hat fast jeder Turbomotor einen Ladeluftkühler.`},
+  ],
+  6: [],
+};
+
+const DSP_SRC = "// Klang-Modell: Auslass-Druckpulse pro Zylinder -> Kr\u00fcmmerrohre (Wellenleiter) -> Sammler -> D\u00e4mpfer -> offenes Endrohr\nclass EngineDSP {\n  constructor(sr) {\n    this.sr = sr;\n    this.p = {rpm:0, load:0, cut:false, fuelCut:false, pop:0, lope:0, knock:0, spool:0, flow:0, thr:0, starter:false, running:false, vol:0.8, bov:0};\n    this.cfg = {events:[[0,0],[180,0],[360,0],[540,0]], primCm:60, uneq:false, dur:250, lsa:112, lp:900, mufGain:0.8, turbo:false, knockHz:6000, ccScale:1, intakeLoud:0.5, tailM:2.4, width:0.5};\n    this.rpmS = 0; this.loadS = 0; this.thrS = 0; this.phase = 0; this.seed = 22695477;\n    this.banks = [0, 1].map(() => ({dn:new Float32Array(4096), up:new Float32Array(4096), lp1:0, lp2:0, tlp:0, olp:0, dc1:0, dc2:0, out:0, rad:0}));\n    this.bw = 0;\n    this.blockE = 0; this.b1 = [0,0,0,0]; this.b2 = [0,0,0,0]; this.click = 0; this.clickLp = 0;\n    this.inAcc = 0; this.inq = [0,0,0,0]; this.inLp = 0;\n    this.ping = 0; this.pingPh = 0; this.thud = 0; this.thudLp = [0,0]; this.nzLp = 0; this.popLp = [0,0]; this.bassLp = [0,0]; this.whPh = 0; this.stPh = 0; this.bovE = 0; this.bovLp = [0,0]; this.hissLp = 0;\n    this.cyl = [];\n    this.setCfg({});\n  }\n  rnd() { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed/4294967296; }\n  bpCoef(f, q) { const w = 2*Math.PI*f/this.sr, a = Math.sin(w)/(2*q), a0 = 1+a; return [a/a0, -2*Math.cos(w)/a0, (1-a)/a0]; }\n  setCfg(c) {\n    Object.assign(this.cfg, c);\n    const C = this.cfg, sr = this.sr, cs = 560; // Schallgeschwindigkeit im heissen Abgas (m/s)\n    const old = this.cyl;\n    this.cyl = C.events.map((e, i) => {\n      const o = old[i] || {dn:new Float32Array(512), up:new Float32Array(512), w:0, amp:0, prevR:719, popE:0, ret:0};\n      o.a = e[0]; o.b = e[1];\n      let len = C.primCm/100*(1 + 0.035*Math.sin(i*2.3));\n      if (C.uneq && e[1] === 1) len *= 1.55;\n      o.D = Math.min(500, len/cs*sr);\n      return o;\n    });\n    this.gN = Math.pow(C.events.length/4, 0.75)*(C.turbo ? 1.6 : 1);\n    this.nb = [0, 0]; for (const k of this.cyl) this.nb[k.b]++;\n    this.Dt = Math.min(4000, C.tailM/cs*sr);\n    this.evo = (360 - C.lsa) - C.dur/2; this.ivo = (360 + C.lsa) - C.dur/2;\n    this.lpK = 1 - Math.exp(-2*Math.PI*(C.turbo ? C.lp*0.55 : C.lp)/sr);\n    this.oK = 1 - Math.exp(-2*Math.PI*140/sr); this.bK = 1 - Math.exp(-2*Math.PI*170/sr);\n    this.tK = 1 - Math.exp(-2*Math.PI*1300/sr);\n    this.bc1 = this.bpCoef(380, 2.5); this.bc2 = this.bpCoef(820, 3);\n    const pf = Math.max(120, Math.min(420, 260*Math.sqrt(4/Math.max(1, C.events.length))*(C.ccScale > 1.2 ? 0.8 : 1)));\n    this.ic = this.bpCoef(pf, 1.6);\n    this.dPop = Math.exp(-1/(sr*0.009)); this.dBlock = Math.exp(-1/(sr*0.0025)); this.dClick = Math.exp(-1/(sr*0.0006));\n  }\n  rd(buf, w, D) { const f = w - D, i = Math.floor(f), fr = f - i, m = buf.length - 1; return buf[i & m]*(1-fr) + buf[(i+1) & m]*fr; }\n  fire(k) {\n    const p = this.p, r = () => this.rnd();\n    let a;\n    if (!p.running) a = p.starter ? 0.12 : 0;\n    else if (p.fuelCut) { a = 0.06; if (r() < p.pop) k.popE += 0.8 + 0.6*r(); }\n    else if (p.cut && r() < 0.85) { a = 0.06; if (r() < 0.1) k.popE += 0.6 + 0.4*r(); }\n    else {\n      a = 0.4 + 0.6*this.loadS;\n      a *= 1 + 0.07*(r() + r() - 1) + p.lope*(r() - 0.5)*1.5;\n      if (p.lope > 0.3 && r() < p.lope*0.07) a *= 0.2;\n      if (p.knock > 0 && r() < p.knock) { this.ping = Math.max(this.ping, 0.5 + 0.5*r()); this.thud = Math.max(this.thud, 0.8 + 0.4*r()); }\n      this.blockE += a;\n    }\n    k.amp = a*this.cfg.ccScale;\n  }\n  render(L, R, n) {\n    const p = this.p, C = this.cfg, sr = this.sr, cyl = this.cyl, B = this.banks, nb = this.nb;\n    const exhDur = C.dur, wbd = Math.min(90, 0.3*C.dur), evo = this.evo, ivo = this.ivo, intDur = C.dur;\n    const mask = 511, tmask = 4095, Dt = this.Dt, lpK = this.lpK, oK = this.oK, tK = this.tK;\n    for (let s = 0; s < n; s++) {\n      const tgt = p.starter && !p.running ? 230 : p.rpm;\n      this.rpmS += (tgt - this.rpmS)*0.0025;\n      this.loadS += (p.load - this.loadS)*0.004;\n      this.thrS += (p.thr - this.thrS)*0.003;\n      let ph = this.phase + this.rpmS*6/sr; if (ph >= 720) ph -= 720; this.phase = ph;\n      const nz = this.rnd()*2 - 1;\n      this.nzLp += (nz - this.nzLp)*0.18;\n      this.popLp[0] += (nz - this.popLp[0])*0.09; this.popLp[1] += (this.popLp[0] - this.popLp[1])*0.09;\n      const pn = this.popLp[1]*3.2;\n      const sum = [0, 0];\n      let inSrc = 0;\n      this.bw = (this.bw + 1) & tmask;\n      for (let i = 0; i < cyl.length; i++) {\n        const k = cyl[i];\n        let r = ph - k.a; if (r < 0) r += 720;\n        const pr = k.prevR;\n        if (r < pr && this.rpmS > 15) this.fire(k);\n        k.prevR = r;\n        const evc = evo + exhDur; if (pr < evc && r >= evc) this.click += 0.15;\n        // Auslass-Quelle (Vorauslass-Stoss + Ausschieben)\n        let src = 0, open = false;\n        const re = r - evo;\n        if (re >= 0 && re < exhDur) {\n          open = true;\n          const x = re/wbd;\n          const bd = x < 1 ? Math.sin(Math.PI*Math.pow(x, 0.55)) : 0;\n          src = k.amp*(bd*bd*(1 + 0.6*this.nzLp) + 0.25*Math.sin(Math.PI*re/exhDur));\n        }\n        if (k.popE > 0.001) { src += k.popE*(pn*1.4 + 0.9); k.popE *= this.dPop; }\n        // Ansaug-Quelle\n        const ri = r - ivo < 0 ? r - ivo + 720 : r - ivo;\n        if (ri < intDur) { const si = Math.sin(Math.PI*ri/intDur); inSrc -= si*si*(0.15 + 0.85*this.thrS); }\n        // Kr\u00fcmmerrohr\n        k.w = (k.w + 1) & mask;\n        const ret = this.rd(k.up, k.w, k.D);\n        k.ret += (ret - k.ret)*0.55;\n        k.dn[k.w] = src + (open ? 0.3 : 0.88)*k.ret;\n        k.arr = this.rd(k.dn, k.w, k.D);\n        sum[k.b] += k.arr;\n      }\n      // Sammler pro Bank\n      const out = [0, 0];\n      for (let b = 0; b < 2; b++) {\n        const N = nb[b]; if (!N) continue;\n        const bk = B[b];\n        const kc = N*0.7, cArr = this.rd(bk.up, this.bw, Dt)*(C.turbo ? 0.45 : 1);\n        const Pj = 2*(sum[b] + kc*cArr)/(N + kc);\n        for (const k of cyl) if (k.b === b) k.up[k.w] = (Pj - k.arr)*0.96;\n        let tin = Pj - cArr;\n        if (C.turbo) { bk.tlp += (tin - bk.tlp)*tK; tin = bk.tlp*0.65; }\n        bk.dn[this.bw] = tin*0.97;\n        // Endrohr mit Schalld\u00e4mpfer\n        const inc = this.rd(bk.dn, this.bw, Dt);\n        bk.lp1 += (inc - bk.lp1)*lpK; bk.lp2 += (bk.lp1 - bk.lp2)*lpK;\n        const m = bk.lp2*C.mufGain + inc*(1 - C.mufGain)*0.35;\n        bk.olp += (m - bk.olp)*oK;\n        const refl = -0.7*bk.olp;\n        bk.up[this.bw] = refl;\n        bk.bl = (bk.bl || 0) + (m - (bk.bl || 0))*this.bK; bk.bl2 = (bk.bl2 || 0) + (bk.bl - (bk.bl2 || 0))*this.bK;\n        const rad = m + refl + bk.bl2*0.55;\n        const y = rad - bk.dc1 + 0.996*bk.dc2; bk.dc1 = rad; bk.dc2 = y;\n        out[b] = y;\n      }\n      if (!nb[1]) out[1] = out[0];\n      // Ansaugen (Sammelbeh\u00e4lter-Resonanz)\n      const ic = this.ic, iq = this.inq;\n      const iy = ic[0]*inSrc - ic[0]*iq[1] - ic[1]*iq[2] - ic[2]*iq[3];\n      iq[1] = iq[0]; iq[0] = inSrc; iq[3] = iq[2]; iq[2] = iy;\n      let extra = iy*C.intakeLoud*(0.25 + 0.9*p.flow)/Math.sqrt(cyl.length);\n      // Motorblock: Verbrennungsger\u00e4usch + Ventiltrieb\n      const be = this.blockE*nz; this.blockE *= this.dBlock;\n      const q1 = this.b1, c1 = this.bc1; const y1 = c1[0]*be - c1[0]*q1[1] - c1[1]*q1[2] - c1[2]*q1[3]; q1[1] = q1[0]; q1[0] = be; q1[3] = q1[2]; q1[2] = y1;\n      const q2 = this.b2, c2 = this.bc2; const y2 = c2[0]*be - c2[0]*q2[1] - c2[1]*q2[2] - c2[2]*q2[3]; q2[1] = q2[0]; q2[0] = be; q2[3] = q2[2]; q2[2] = y2;\n      extra += (y1*0.03 + y2*0.02)/Math.sqrt(cyl.length);\n      this.clickLp += (nz - this.clickLp)*0.5; extra += (nz - this.clickLp)*this.click*0.005; this.click *= this.dClick;\n      // Klopfen\n      if (this.ping > 0.001) { extra += Math.sin(this.pingPh)*this.ping*0.035; this.pingPh += 2*Math.PI*C.knockHz*0.45/sr; if (this.pingPh > 6.2832) this.pingPh -= 6.2832; this.ping *= 0.9975; }\n      if (this.thud > 0.001) { this.thudLp[0] += (nz - this.thudLp[0])*0.03; this.thudLp[1] += (this.thudLp[0] - this.thudLp[1])*0.03; extra += (this.thudLp[1]*9 + Math.sin(this.pingPh*0.11)*0.6)*this.thud*0.22; this.thud *= 0.9988; }\n      // Turbo\n      if (C.turbo) {\n        const sp = p.spool;\n        extra += Math.sin(this.whPh)*0.012*sp*sp; this.whPh += 2*Math.PI*(1500 + 9000*sp)/sr; if (this.whPh > 6.2832) this.whPh -= 6.2832;\n        this.hissLp += (nz - this.hissLp)*0.3; extra += (nz - this.hissLp)*0.012*sp*p.flow;\n        if (p.bov > 0) { this.bovE = Math.max(this.bovE, p.bov); p.bov = 0; }\n        if (this.bovE > 0.001) {\n          this.bovLp[0] += (nz - this.bovLp[0])*0.35; this.bovLp[1] += (this.bovLp[0] - this.bovLp[1])*0.07;\n          extra += (this.bovLp[0] - this.bovLp[1])*this.bovE*0.7; this.bovE *= 0.99993;\n        }\n      }\n      if (p.starter && !p.running) { extra += Math.sin(this.stPh)*0.035 + Math.sin(this.stPh*9.7)*0.012; this.stPh += 2*Math.PI*85/sr; if (this.stPh > 628.3) this.stPh -= 628.3; }\n      const w = C.width, g = p.vol*2.2*this.gN;\n      const l = out[0]*(1-w) + out[1]*w + extra, rr = out[1]*(1-w) + out[0]*w + extra;\n      L[s] = Math.tanh(l*g)*0.92;\n      R[s] = Math.tanh(rr*g)*0.92;\n    }\n  }\n}\n";
+// ===== App =====
+window.__kwBoot = true;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('kw_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('kw_' + k, JSON.stringify(v)); if (k !== 't' && !window.__kwBoot) localStorage.setItem('kw_t', String(Date.now())); } catch (e) {} if (!window.__kwBoot && k !== 't') cloudDirty(); },
+};
+const ST = {
+  cfg: clampCfg(store.get('cfg', DEFAULT_CFG), DEFAULT_CFG),
+  done: new Set(store.get('done', [])),
+  unlocked: store.get('unlocked', 1),
+  view: 0, focus: 'stroke', log: [], m: null, ghost: null, committed: null,
+  flags: {}, garage: store.get('garage', []), primRange: null, hover: null, ref: store.get('ref', null),
+  runs: store.get('runs', []), nick: store.get('nick', ''),
+  mode: store.get('mode', 'learn'), les: store.get('les', {s:1, i:0}), stepsDone: new Set(store.get('steps', [])), afterMap: store.get('after', {}), sf: {}, stepStart: null,
+};
+const fmt = (v, d = 0) => Number(v).toLocaleString('de-CH', {minimumFractionDigits:d, maximumFractionDigits:d});
+const ctlOf = k => CONTROLS.find(c => c.k === k);
+function fmtVal(ctl, v) {
+  if (ctl.type === 'select') { const o = ctl.opts.find(o => String(o[0]) === String(v)); return o ? o[1] : v; }
+  if (ctl.type === 'toggle') return v ? 'an' : 'aus';
+  return fmt(v, ctl.dec) + (ctl.unit ? ' ' + ctl.unit : '');
+}
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+let COL = {};
+function readColors() { for (const k of ['ink','muted','line','panel','panel2','accent','tq','pw','boost','crit','ghost','ok']) COL[k] = cssVar('--' + k); }
+
+// ---------- Modus ----------
+function setMode(m) {
+  ST.mode = m; store.set('mode', m);
+  document.body.dataset.mode = m;
+  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  if (m === 'shop') renderControls();
+  setTimeout(() => { drawDynoBase(); }, 0);
+}
+document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b) setMode(b.dataset.mode); });
+
+// ---------- Regler (gemeinsam für Lektion und Werkstatt) ----------
+function rowHTML(c, pre) {
+  const v = ST.cfg[c.k], id = pre + c.k;
+  let inp = '';
+  if (c.type === 'select') inp = `<select id="${id}" data-k="${c.k}">${c.opts.map(o => `<option value="${o[0]}" ${String(o[0]) === String(v) ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+  else if (!c.type) inp = `<input type="range" id="${id}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${v}">`;
+  const lab = c.type === 'toggle' ? `<label class="tog" for="${id}"><input type="checkbox" id="${id}" data-k="${c.k}" ${v ? 'checked' : ''}> ${c.label}</label>` : `<label for="${id}">${c.label}</label>`;
+  return `<div class="row" data-row="${c.k}">${lab}<output data-out="${c.k}">${c.type === 'toggle' ? '' : fmtVal(c, v)}</output><button class="q" data-q="${c.k}" aria-label="${c.label} erklären" aria-expanded="false">?</button>${inp}<div class="exin" data-ex="${c.k}" hidden></div></div>`;
+}
+function renderControls() {
+  if (ST.unlocked >= 4 && ST.cfg.tbAuto) { ST.cfg.tb = effTb(ST.cfg, derive(ST.cfg)); ST.cfg.tbAuto = false; }
+  let h = '';
+  for (const s of STAGES) {
+    if (s.n > ST.unlocked) break;
+    const cs = CONTROLS.filter(c => c.st === s.n);
+    if (!cs.length) continue;
+    h += `<div class="grp"><h3><b>${s.n}</b> · ${s.title}</h3>${cs.map(c => rowHTML(c, 'ctl-')).join('')}</div>`;
+  }
+  if (ST.unlocked < 6) h += `<p class="locked">Weitere Regler kommen mit <b>Stufe ${ST.unlocked+1}: ${STAGES[ST.unlocked].title}</b>. Die schaltest du im Lernmodus frei.</p>`;
+  $('controls').innerHTML = h;
+  syncDisabled(); markFocus(); renderTaskCard();
+  $('valveCard').hidden = ST.unlocked < 2;
+  document.querySelectorAll('.adv-only').forEach(el => el.classList.toggle('hide-l', ST.unlocked < 2));
+}
+function syncDisabled() {
+  for (const c of CONTROLS) if (c.needs) document.querySelectorAll(`[data-row="${c.k}"]`).forEach(row => {
+    row.classList.toggle('dis', !ST.cfg[c.needs]); const i = row.querySelector('[data-k]'); if (i) i.disabled = !ST.cfg[c.needs];
+  });
+}
+function syncInputs(k, src) {
+  const v = ST.cfg[k], c = ctlOf(k);
+  document.querySelectorAll(`[data-k="${k}"]`).forEach(el => { if (el === src) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; });
+  document.querySelectorAll(`[data-out="${k}"]`).forEach(o => o.textContent = c.type === 'toggle' ? '' : fmtVal(c, v));
+}
+function markFocus() { document.querySelectorAll('#controls .row').forEach(r => r.classList.toggle('sel', r.dataset.row === ST.focus)); }
+function setFocus(k) { if (ST.focus !== k) { ST.focus = k; markFocus(); } renderExplain(); }
+function inlineEx(k) {
+  const e = EXPLAIN[k], c = ctlOf(k), numeric = !c.type;
+  return `<p class="now">Bei dir: ${fmtVal(c, ST.cfg[k])}. ${dynamicInfo(k)}</p><p>${e.was}</p><p>${numeric ? '<b>Mehr:</b> ' : ''}${e.mehr}</p><p>${numeric ? '<b>Weniger:</b> ' : ''}${e.weniger}</p>`;
+}
+function refreshInlineEx() { document.querySelectorAll('.exin:not([hidden])').forEach(el => el.innerHTML = inlineEx(el.dataset.ex)); }
+
+document.addEventListener('pointerdown', e => { const r = e.target.closest('#controls .row'); if (r) setFocus(r.dataset.row); });
+document.addEventListener('focusin', e => { const r = e.target.closest('#controls .row'); if (r) setFocus(r.dataset.row); });
+document.addEventListener('click', e => {
+  const q = e.target.closest('.q'); if (!q) return;
+  const k = q.dataset.q;
+  if (ST.mode === 'shop') { setFocus(k); if (innerWidth < 1240) $('explain').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  const ex = q.parentElement.querySelector('.exin');
+  ex.hidden = !ex.hidden; q.setAttribute('aria-expanded', String(!ex.hidden));
+  if (!ex.hidden) ex.innerHTML = inlineEx(k);
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.k, c = k && ctlOf(k); if (!c) return;
+  ST.fromPreset = false;
+  ST.cfg[k] = c.type === 'toggle' ? e.target.checked : c.type === 'select' ? (typeof DEFAULT_CFG[k] === 'number' ? +e.target.value : e.target.value) : +e.target.value;
+  syncInputs(k, e.target);
+  scheduleRecompute();
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k || !ctlOf(k)) return;
+  recompute(); commit(k);
+  if (ctlOf(k).type === 'toggle') syncDisabled();
+});
+
+// ---------- Aufgaben-Karte (Werkstatt) ----------
+const stageDone = s => TASKS[s].filter(t => ST.done.has(t.id)).length;
+function tasksHTML(s) { return `<ul class="tasks">${TASKS[s].map(t => `<li class="${ST.done.has(t.id) ? 'done' : ''}"><i>${ST.done.has(t.id) ? '✓' : ''}</i><span>${t.t}</span></li>`).join('')}</ul>`; }
+function renderTaskCard() {
+  let h = '<h2>Aufgaben</h2><div class="tasks2">';
+  for (let s = 1; s <= ST.unlocked; s++) h += `<h3>${s} · ${STAGES[s-1].title} (${stageDone(s)}/3)</h3>${tasksHTML(s)}`;
+  $('taskCard').innerHTML = h + '</div>';
+}
+
+// ---------- Lektion ----------
+const lessonOf = s => LESSONS[s] || [];
+function stageComplete(s) { const L = lessonOf(s); return L.length > 0 && L.every((_, i) => ST.stepsDone.has(s + '-' + i)); }
+function enterStep(s, i) {
+  ST.les = {s, i}; store.set('les', ST.les);
+  ST.stepStart = {cfg:Object.assign({}, ST.cfg), m:ST.m}; ST.sf = {};
+  renderLesson(); lessonTick();
+  if (innerWidth < 900) $('lesson').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function renderLesson() {
+  const {s, i} = ST.les, L = lessonOf(s), st = STAGES[s-1];
+  let h = `<div class="lstages">${STAGES.map(x => `<button class="lst ${stageComplete(x.n) ? 'done' : ''}" data-ls="${x.n}" ${x.n > ST.unlocked ? 'disabled' : ''} aria-current="${x.n === s}" title="Stufe ${x.n}: ${x.title}">${x.n}</button>`).join('')}</div>`;
+  h += `<div class="eyebrow">Stufe ${s} · ${st.title}${i < L.length ? ` · Schritt ${i+1} von ${L.length}` : ''}</div>`;
+  if (L.length) h += `<div class="lprog">${L.map((_, j) => `<i class="${ST.stepsDone.has(s + '-' + j) ? 'on' : j === i ? 'cur' : ''}"></i>`).join('')}<i class="${i === L.length ? 'cur' : ''}"></i></div>`;
+  if (i < L.length) {
+    const step = L[i], done = ST.stepsDone.has(s + '-' + i);
+    h += `<h2>${step.t}</h2><p class="ltext">${step.text}</p>
+      <div class="try"><div class="eyebrow">Probier's aus</div><p>${step.try}</p>${step.ctl.map(k => rowHTML(ctlOf(k), 'l-')).join('')}
+      <div class="status ${done ? 'ok' : ''}" id="lStatus"><i></i><span>${done ? 'Geschafft' : 'Noch nicht geschafft'}</span></div></div>
+      <div class="after" id="lAfter" ${done ? '' : 'hidden'}><div class="eyebrow">Was ist passiert?</div><p id="lAfterT">${ST.afterMap[s + '-' + i] || ''}</p></div>
+      <div class="lbtns">${i > 0 ? '<button class="btn" id="lBack">Zurück</button>' : ''}<span class="grow"></span>${done ? '' : '<button class="btn" id="lSkip">Überspringen</button>'}<button class="btn pri big" id="lNext" ${done ? '' : 'disabled'}>Weiter</button></div>`;
+  } else {
+    const last = s === 6;
+    h += last ? `<h2>Meister</h2><p class="ltext">Du kennst jetzt alle Einstellungen. Ab hier gibt es keine Anleitung mehr: Bau in der <b>Werkstatt</b>, was du willst, und vergleich es mit den Vorlagen in der <b>Garage</b>.</p>`
+      : `<h2>Stufe ${s} geschafft</h2><p class="ltext">${st.intro}</p>`;
+    h += `<h3 class="eyebrow" style="margin:14px 0 6px">Bonus-Aufgaben</h3><p class="hint" style="margin:0 0 8px">Freiwillig. Probier sie in der Werkstatt, dort hast du alle Regler.</p>${tasksHTML(s)}
+      <div class="lbtns">${L.length ? '<button class="btn" id="lBack">Zurück</button>' : ''}<span class="grow"></span><button class="btn" data-go="shop">Zur Werkstatt</button>${!last && s < ST.unlocked ? `<button class="btn pri big" id="lNextStage">Weiter zu Stufe ${s+1}</button>` : ''}</div>`;
+  }
+  $('lesson').innerHTML = h;
+  syncDisabled();
+}
+function lessonTick() {
+  if (!ST.les || !ST.m) return;
+  const {s, i} = ST.les, L = lessonOf(s);
+  if (i >= L.length) return;
+  const key = s + '-' + i, step = L[i];
+  if (ST.stepsDone.has(key)) return;
+  let ok = false, sw = null;
+  if (step.sweep) {
+    const k = step.sweep.k, v = ST.cfg[k], F = ST.sf;
+    F.lo = Math.min(F.lo ?? ST.stepStart.cfg[k], v); F.hi = Math.max(F.hi ?? ST.stepStart.cfg[k], v);
+    ok = F.hi - F.lo >= step.sweep.span - 1e-9;
+    if (ok) { const at = x => { const c = Object.assign({}, ST.cfg, {[k]:x}); const m = curve(c); return {v:x, m}; }; sw = [at(F.lo), at(F.hi)]; }
+  } else { try { ok = step.check(ST.cfg, ST.m, ST.sf, ST.stepStart.cfg); } catch (e) {} }
+  if (!ok) return;
+  ST.stepsDone.add(key); store.set('steps', [...ST.stepsDone]);
+  ST.afterMap[key] = sw ? step.afterSweep(sw[0], sw[1]) : step.after(ST.cfg, ST.m, ST.stepStart.cfg, ST.stepStart.m, ST.sf); store.set('after', ST.afterMap);
+  $('lStatus').className = 'status ok'; $('lStatus').querySelector('span').textContent = 'Geschafft';
+  $('lAfterT').innerHTML = ST.afterMap[key]; $('lAfter').hidden = false;
+  $('lNext').disabled = false; const sk = $('lSkip'); if (sk) sk.remove();
+  if (stageComplete(s)) unlockTo(s + 1);
+  document.querySelectorAll('.lst').forEach(b => b.classList.toggle('done', stageComplete(+b.dataset.ls)));
+  document.querySelectorAll('.lprog i')[i].className = 'on';
+}
+function unlockTo(n) {
+  if (n <= ST.unlocked || n > 6) return;
+  ST.unlocked = n; store.set('unlocked', n);
+  renderControls();
+  setTimeout(() => toast(`Stufe ${n} offen: ${STAGES[n-1].title}`), 900);
+}
+$('lesson').addEventListener('click', e => {
+  const t = e.target, {s, i} = ST.les;
+  if (t.closest('.lst')) { const n = +t.closest('.lst').dataset.ls; const L = lessonOf(n); const j = L.findIndex((_, k) => !ST.stepsDone.has(n + '-' + k)); enterStep(n, j < 0 ? L.length : j); }
+  else if (t.id === 'lNext') enterStep(s, i + 1);
+  else if (t.id === 'lBack') enterStep(s, Math.max(0, i - 1));
+  else if (t.id === 'lSkip') { const key = s + '-' + i; ST.stepsDone.add(key); store.set('steps', [...ST.stepsDone]); ST.afterMap[key] = 'Übersprungen. Du kannst jederzeit zurück und es nachholen.'; store.set('after', ST.afterMap); if (stageComplete(s)) unlockTo(s + 1); enterStep(s, i + 1); }
+  else if (t.id === 'lNextStage') enterStep(s + 1, 0);
+  else if (t.dataset.go) setMode(t.dataset.go);
+});
+
+// ---------- Rückmeldung im Lernmodus ----------
+function renderFeed() {
+  const e = ST.log[0], w = ST.m.warnings.filter(x => x.sev !== 'info');
+  let h = '<h2>Was hat sich verändert?</h2>';
+  h += e ? `<p style="margin:0 0 4px;font-weight:600">${e.head}</p><div class="big">${e.lines.slice(0, 4).join('')}</div>${e.why ? `<p class="why">${e.why}</p>` : ''}`
+    : '<p class="hint" style="margin:0">Sobald du einen Regler verschiebst, steht hier, was sich verändert hat. Im Diagramm bleibt die alte Kurve gestrichelt stehen.</p>';
+  if (w.length) h += `<ul class="warns">${w.slice(0, 2).map(x => `<li class="${x.sev}"><b>${x.t}</b>${x.d}</li>`).join('')}</ul>`;
+  $('feed').innerHTML = h;
+}
+
+// ---------- Rechnen ----------
+let rcPending = false;
+function scheduleRecompute() { if (!rcPending) { rcPending = true; requestAnimationFrame(() => { rcPending = false; recompute(); }); } }
+function recompute() {
+  ST.m = curve(ST.cfg); ensureAcc(false);
+  renderSummary(); renderWarns(); drawDynoBase(); renderExplain(); refreshInlineEx(); renderFeed(); pushAudioCfg();
+  $('valveCard').hidden = ST.unlocked < 2; valveText();
+  if (document.activeElement !== $('code')) $('code').value = JSON.stringify(Object.assign({name:ST.cfg.name}, ST.cfg), null, 2);
+  checkTasks(); lessonTick();
+  store.set('cfg', ST.cfg);
+}
+let accTimer = null;
+function ensureAcc(now) {
+  const m = ST.m; if (!m || m.acc) return;
+  const run = () => { if (ST.m === m && !m.acc) { m.acc = accel(ST.cfg, m); renderSummary(); } };
+  clearTimeout(accTimer);
+  if (now) run(); else accTimer = setTimeout(run, 180);
+}
+function commit(k) {
+  ensureAcc(true); if (ST.committed && !ST.committed.m.acc) ST.committed.m.acc = accel(ST.committed.cfg, ST.committed.m);
+  const old = ST.committed;
+  if (old && JSON.stringify(old.cfg) !== JSON.stringify(ST.cfg)) {
+    const e = impact(k, old.cfg, old.m, ST.cfg, ST.m);
+    if (e) { ST.log.unshift(e); ST.log.length = Math.min(ST.log.length, 8); renderLog(); renderFeed(); }
+    ST.ghost = old.m.pts;
+    if (k === 'prim') {
+      if (!ST.primRange) ST.primRange = [old.m.peakTqRpm, old.m.peakTqRpm];
+      ST.primRange = [Math.min(ST.primRange[0], ST.m.peakTqRpm), Math.max(ST.primRange[1], ST.m.peakTqRpm)];
+      if (ST.primRange[1] - ST.primRange[0] >= 500) setFlag('primShift');
+    } else ST.primRange = null;
+    drawDynoBase();
+  }
+  ST.committed = {cfg:Object.assign({}, ST.cfg), m:ST.m};
+}
+
+function impact(k, oc, om, nc, nm) {
+  const c = ctlOf(k), lines = [];
+  const dl = (label, a, b, dec, unit, inv) => {
+    const d = b - a; if (Math.abs(d) < Math.pow(10, -dec)/2) return;
+    const good = inv ? d < 0 : d > 0;
+    lines.push(`<span class="${good ? 'pos' : 'neg'}">${label} ${d > 0 ? '+' : '−'}${fmt(Math.abs(d), dec)} ${unit}</span><span>(${fmt(a, dec)} → ${fmt(b, dec)})</span>`);
+  };
+  dl('Leistung', om.peakPS, nm.peakPS, 0, 'PS');
+  dl('Drehmoment', om.peakTq, nm.peakTq, 0, 'Nm');
+  if (om.acc && nm.acc && om.acc.t100 && nm.acc.t100) dl('0–100', om.acc.t100, nm.acc.t100, 1, 's', true);
+  if (Math.abs(nm.peakPSRpm - om.peakPSRpm) >= 100) lines.push(`<span>Leistungsspitze ${fmt(om.peakPSRpm)} → ${fmt(nm.peakPSRpm)} rpm</span>`);
+  if (Math.abs(nm.peakTqRpm - om.peakTqRpm) >= 150) lines.push(`<span>Drehmomentspitze ${fmt(om.peakTqRpm)} → ${fmt(nm.peakTqRpm)} rpm</span>`);
+  if (Math.abs(nm.d.disp - om.d.disp) >= 0.005) lines.push(`<span>Hubraum ${fmt(om.d.disp, 2)} → ${fmt(nm.d.disp, 2)} L</span>`);
+  if (Math.abs(nm.psRed - om.psRed) >= 0.2) dl('Kolbengeschw.', om.psRed, nm.psRed, 1, 'm/s', true);
+  if (Math.round(nm.d.overlap) !== Math.round(om.d.overlap)) lines.push(`<span>Überschneidung ${fmt(om.d.overlap)}° → ${fmt(nm.d.overlap)}°</span>`);
+  if (nm.knockLimited && !om.knockLimited) lines.push(`<span class="neg">Klopft jetzt ab ${fmt(nm.knockFrom)} rpm</span>`);
+  else if (!nm.knockLimited && om.knockLimited) lines.push(`<span class="pos">Klopfen ist weg</span>`);
+  else if (nm.knockLimited && Math.abs(nm.maxRetard - om.maxRetard) > 0.3) lines.push(`<span class="${nm.maxRetard > om.maxRetard ? 'neg' : 'pos'}">Klopfsensor nimmt ${fmt(nm.maxRetard, 1)}° zurück (vorher ${fmt(om.maxRetard, 1)}°)</span>`);
+  if (nc.turbo && nm.boostFrom !== om.boostFrom && nm.boostFrom) lines.push(`<span>Voller Ladedruck ab ${fmt(nm.boostFrom)} rpm${om.boostFrom && oc.turbo ? ` (vorher ${fmt(om.boostFrom)})` : ''}</span>`);
+  const ot = new Set(om.warnings.map(w => w.t));
+  const nt = new Set(nm.warnings.map(w => w.t));
+  for (const w of nm.warnings) if (!ot.has(w.t) && w.sev !== 'info') lines.push(`<span class="neg">Neue Warnung: ${w.t}</span>`);
+  for (const w of om.warnings) if (!nt.has(w.t) && w.sev !== 'info') lines.push(`<span class="pos">Behoben: ${w.t}</span>`);
+  let why = EXPLAIN[k] ? EXPLAIN[k].was : '';
+  if (c && !c.type && EXPLAIN[k]) why = (nc[k] > oc[k] ? EXPLAIN[k].mehr : EXPLAIN[k].weniger);
+  if (c && c.type === 'toggle' && EXPLAIN[k]) why = nc[k] ? EXPLAIN[k].mehr : EXPLAIN[k].weniger;
+  why = why.split(/(?<=\.)\s/)[0];
+  const head = c ? `${c.label}: ${fmtVal(c, oc[k])} → ${fmtVal(c, nc[k])}` : 'Neuer Motor geladen';
+  if (!lines.length) lines.push('<span>Kaum Unterschied bei Leistung und Drehmoment.</span>');
+  return {head, lines, why: c ? why : ''};
+}
+function renderLog() {
+  $('log').innerHTML = ST.log.length ? ST.log.map(e => `<li><div class="h">${e.head}</div><div class="d">${e.lines.join('')}</div>${e.why ? `<div class="why">${e.why}</div>` : ''}</li>`).join('')
+    : '<p class="empty">Verschieb einen Regler. Hier siehst du dann, was die Änderung gebracht hat. Im Diagramm bleibt die alte Kurve gestrichelt stehen.</p>';
+}
+
+function renderSummary() {
+  const m = ST.m, A = v => m.acc ? (v ? fmt(v, 1) : '–') : '…';
+  $('sum').innerHTML = [
+    ['Hubraum', fmt(m.d.disp, 2), 'L'], ['Max. Leistung', fmt(m.peakPS), `PS @ ${fmt(m.peakPSRpm)}`],
+    ['Max. Drehmoment', fmt(m.peakTq), `Nm @ ${fmt(m.peakTqRpm)}`], ['Literleistung', fmt(m.psPerL), 'PS/L', 1],
+    ['Kolben @ Grenze', fmt(m.psRed, 1), 'm/s'], ['0–100 km/h', A(m.acc && m.acc.t100), 's'], ['0–200 km/h', A(m.acc && m.acc.t200), 's', 1], ['0–300 km/h', A(m.acc && m.acc.t300), 's', 1], ['Top Speed', m.acc ? fmt(m.acc.vTop) : '…', 'km/h', 1],
+  ].map(x => `<div class="${x[3] ? 'shop-only' : ''}"><small>${x[0]}</small><b>${x[1]}<em>${x[2]}</em></b></div>`).join('');
+  $('lgBoost').hidden = !ST.cfg.turbo; $('lgKnock').hidden = !m.knockLimited; $('lgSpark').hidden = ST.unlocked < 3;
+  const hide = (id, h) => { const el = $(id).closest('.rd') || $(id); el.classList.toggle('hide-l', h); };
+  hide('rBoost', !ST.cfg.turbo); hide('rAdv', ST.unlocked < 3); hide('refBtn', ST.unlocked < 2); $('dyn').closest('label').classList.toggle('hide-l', ST.unlocked < 5);
+}
+function renderWarns() {
+  const w = ST.m.warnings;
+  $('warns').innerHTML = w.length ? `<ul class="warns">${w.map(x => `<li class="${x.sev}"><b>${x.t}</b>${x.d}</li>`).join('')}</ul>` : '<p class="okmsg">Keine Warnungen. Der Motor ist gesund abgestimmt.</p>';
+}
+
+function dynamicInfo(k) {
+  const c = ST.cfg, m = ST.m, d = m.d;
+  switch (k) {
+    case 'layout': return `${d.n} Zylinder · ${fmt(d.n/2, 1)} Zündungen pro Umdrehung · ${fmt(d.cc)} cm³ pro Zylinder`;
+    case 'bore': case 'stroke': { const r = c.bore/c.stroke; return `Hubraum ${fmt(d.disp, 2)} L · Bohrung/Hub ${fmt(r, 2)} (${r > 1.02 ? 'Kurzhuber' : r < 0.98 ? 'Langhuber' : 'quadratisch'}) · ${fmt(m.psRed, 1)} m/s bei ${fmt(c.redline)} rpm`; }
+    case 'redline': return `Leistungsspitze bei ${fmt(m.peakPSRpm)} rpm · Kolbengeschwindigkeit an der Grenze ${fmt(m.psRed, 1)} m/s`;
+    case 'cr': return m.knockLimited ? `Klopft ab ${fmt(m.knockFrom)} rpm, bis ${fmt(m.maxRetard, 1)}° Zündung werden zurückgenommen` : 'Kein Klopfen bei dieser Verdichtung';
+    case 'dur': case 'lsa': return `Überschneidung ${fmt(d.overlap)}° · Drehmomentspitze bei ${fmt(m.peakTqRpm)} rpm · Leerlauf ${m.idleRough > 1.1 ? 'sehr unruhig' : m.idleRough > 0.6 ? 'unruhig' : 'ruhig'}`;
+    case 'adv': { const b = bestNoKnockCached(c); return `Bestmöglich ohne Klopfen: ca. ${fmt(b)} PS · Du: ${fmt(m.peakPS)} PS${m.knockLimited ? ' (mit Klopfen)' : ''}`; }
+    case 'fuel': case 'lambda': return `Luft/Sprit-Verhältnis ${fmt(c.lambda*d.fuel.stoich, 1)} : 1 mit ${d.fuel.name}`;
+    case 'tb': return `Verlust an der Drosselklappe bei Spitzenleistung: ${fmt(m.tbLoss*100)} %`;
+    case 'prim': return `Die Druckwelle im Krümmer hilft am meisten bei ca. ${fmt(Math.round(d.tune/100)*100)} rpm`;
+    case 'muffler': return `${d.muff.name}: ${fmt((1-d.muff.f)*100)} % Leistungsverlust durch Gegendruck`;
+    case 'turbo': case 'boost': case 'tsize': case 'ic':
+      return c.turbo ? `Voller Ladedruck ${m.boostFrom ? 'ab ' + fmt(m.boostFrom) + ' rpm' : 'wird nie erreicht'}${m.chokeFrom ? ', ab ' + fmt(m.chokeFrom) + ' rpm bricht er ein' : ''}` : 'Turbo ist aus. Schalte ihn oben ein.';
+  }
+  return '';
+}
+function renderExplain() {
+  const k = ST.focus, c = ctlOf(k), e = EXPLAIN[k];
+  if (!c || !e || !ST.m) return;
+  const numeric = !c.type;
+  $('explain').innerHTML = `<div class="eyebrow">Erklärung</div><h2>${c.label}</h2>
+  <dl>
+    <dd class="now"><b>Bei dir: ${fmtVal(c, ST.cfg[k])}</b><br>${dynamicInfo(k)}</dd>
+    <dt>Was ist das?</dt><dd>${e.was}</dd>
+    <dt>${numeric ? 'Mehr' : 'Option A'}</dt><dd class="${numeric ? 'up' : ''}">${e.mehr}</dd>
+    <dt>${numeric ? 'Weniger' : 'Option B'}</dt><dd class="${numeric ? 'dn' : ''}">${e.weniger}</dd>
+    <dt>Im echten Auto</dt><dd>${e.echt}</dd>
+  </dl>`;
+}
+
+// ---------- Aufgaben ----------
+function setFlag(f) { if (!ST.sf[f]) { ST.sf[f] = true; lessonTick(); } if (!ST.flags[f]) { ST.flags[f] = true; checkTasks(); } }
+let toastT;
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3200); }
+function checkTasks() {
+  if (!ST.m) return;
+  let changed = false;
+  for (let s = 1; s <= ST.unlocked; s++) for (const t of TASKS[s]) {
+    if (ST.fromPreset && t.f.length < 3) continue;
+    if (!ST.done.has(t.id) && t.f(ST.cfg, ST.m, ST.flags)) { ST.done.add(t.id); changed = true; toast('Aufgabe geschafft: ' + t.t); }
+  }
+  if (!changed) return;
+  store.set('done', [...ST.done]);
+  if (stageDone(ST.unlocked) >= 2) unlockTo(ST.unlocked + 1);
+  renderTaskCard();
+  if (ST.les && ST.les.i >= lessonOf(ST.les.s).length) renderLesson();
+}
+
+// ---------- Motor-Code, Vorlagen, Garage ----------
+function loadCfg(raw, msg) {
+  raw = Object.assign({}, raw); if (raw.tb != null && raw.tbAuto === undefined) raw.tbAuto = false;
+  ST.cfg = clampCfg(raw, DEFAULT_CFG);
+  recompute(); renderControls(); CONTROLS.forEach(c => syncInputs(c.k));
+  const old = ST.committed;
+  if (old) { ST.ghost = old.m.pts; ST.log.unshift(Object.assign(impact('__', old.cfg, old.m, ST.cfg, ST.m), {head:'Geladen: ' + ST.cfg.name})); renderLog(); drawDynoBase(); }
+  ST.committed = {cfg:Object.assign({}, ST.cfg), m:ST.m};
+  setStatus(msg || 'Geladen.', 'ok');
+}
+function setStatus(t, cls) { const m = $('codeMsg'); m.textContent = t; m.className = 'msg ' + (cls || ''); }
+$('copy').onclick = () => {
+  const ta = $('code');
+  const done = () => { setStatus('Code kopiert.', 'ok'); setFlag('exported'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, () => { ta.select(); setStatus('Text ist markiert, kopier ihn mit Cmd+C.', 'ok'); setFlag('exported'); });
+  else { ta.select(); setStatus('Text ist markiert, kopier ihn mit Cmd+C.', 'ok'); setFlag('exported'); }
+};
+$('load').onclick = () => {
+  let o;
+  try { o = JSON.parse($('code').value); } catch (e) { setStatus('Das ist kein gültiger Code. Prüf Klammern, Kommas und Anführungszeichen. (' + e.message + ')', 'err'); return; }
+  if (!o || typeof o !== 'object') { setStatus('Der Code muss ein Objekt in { } sein.', 'err'); return; }
+  const unknown = Object.keys(o).filter(k => !(k in DEFAULT_CFG));
+  loadCfg(o, unknown.length ? `Geladen. Unbekannte Felder ignoriert: ${unknown.join(', ')}` : 'Motor geladen. Werte ausserhalb des Bereichs wurden angepasst.');
+};
+$('presets').innerHTML = PRESETS.map((p, i) => p.f1 ? '' : (() => { const m = curve(Object.assign({}, p.cfg, {tbAuto:false})); return `<button class="preset" data-p="${i}"><b>${p.name}</b><span>${fmt(m.peakPS)} PS · ${LAYOUTS[p.cfg.layout].name}${p.cfg.turbo ? ' · Turbo' : ''}</span></button>`; })()).join('');
+$('f1list').innerHTML = PRESETS.map((p, i) => { if (!p.f1) return ''; const m = curve(Object.assign({}, p.cfg, {tbAuto:false})); const c = p.cfg;
+  return `<div class="f1card"><div class="top2"><h3>${p.name.replace(/ \(.*\)/, '')}</h3><span class="era">${p.era}</span></div>
+  <div class="specs">${fmt(m.d.disp, 1)} L · ${LAYOUTS[c.layout].name}${c.turbo ? ' Turbo' : ''} · ${fmt(c.redline)} rpm · ${fmt(m.peakPS)} PS</div><p>${p.info}</p>
+  <div><button class="btn small pri" data-p="${i}">Laden und anhören</button></div></div>`; }).join('');
+$('f1list').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const p = PRESETS[+b.dataset.p]; ST.fromPreset = true; loadCfg(Object.assign({}, p.cfg, {name:p.name}), 'Geladen: ' + p.name); $('f1Msg').textContent = 'Geladen: ' + p.name + '. Drück START und halte Gas.'; $('f1Msg').className = 'msg ok'; if (innerWidth < 900) $('tach').scrollIntoView({behavior:'smooth', block:'center'}); };
+$('presets').onclick = e => { const b = e.target.closest('.preset'); if (!b) return; const p = PRESETS[+b.dataset.p]; ST.fromPreset = true; loadCfg(Object.assign({}, p.cfg, {name:p.name}), 'Geladen. Drück START und hör ihn dir an. Aufgaben zählen erst, wenn du selbst etwas änderst.'); $('presetMsg').textContent = 'Geladen: ' + p.name + '. Drück START.'; $('presetMsg').className = 'msg ok'; };
+function renderGarage() {
+  $('garage').innerHTML = ST.garage.length ? ST.garage.map((g, i) => `<li><span>${g.cfg.name.replace(/[<>&]/g, '')}</span><button class="btn small" data-gl="${i}">Laden</button><button class="btn small" data-gd="${i}" aria-label="Löschen">✕</button></li>`).join('') : '<li class="empty">Noch leer. Gib deinem Motor einen Namen und speichere ihn.</li>';
+}
+$('gSave').onclick = () => {
+  const n = $('gName').value.trim() || ST.cfg.name;
+  ST.cfg.name = n;
+  ST.garage = ST.garage.filter(g => g.cfg.name !== n); ST.garage.unshift({cfg:Object.assign({}, ST.cfg)});
+  store.set('garage', ST.garage); renderGarage(); recompute(); setStatus('In der Garage gespeichert: ' + n, 'ok');
+};
+$('garage').onclick = e => {
+  const l = e.target.dataset.gl, d = e.target.dataset.gd;
+  if (l != null) { ST.fromPreset = false; } if (l != null) loadCfg(ST.garage[+l].cfg, 'Aus der Garage geladen.');
+  if (d != null) { ST.garage.splice(+d, 1); store.set('garage', ST.garage); renderGarage(); }
+};
+$('unlockAll').onclick = () => { ST.unlocked = 6; store.set('unlocked', 6); renderControls(); renderLesson(); toast('Alle Stufen sind offen.'); };
+let resetArm = false;
+$('reset').onclick = () => {
+  if (!resetArm) { resetArm = true; $('reset').textContent = 'Wirklich? Nochmal klicken'; setTimeout(() => { resetArm = false; $('reset').textContent = 'Fortschritt zurücksetzen'; }, 3000); return; }
+  ST.done.clear(); ST.unlocked = 1; ST.flags = {}; ST.stepsDone.clear(); ST.afterMap = {}; store.set('done', []); store.set('unlocked', 1); store.set('steps', []); store.set('after', {});
+  resetArm = false; $('reset').textContent = 'Fortschritt zurücksetzen';
+  renderControls(); enterStep(1, 0); toast('Fortschritt zurückgesetzt.');
+};
+
+// ---------- Diagramm ----------
+const dyno = $('dyno'), dctx = dyno.getContext('2d');
+let dynoImg = null, dynoGeo = null;
+function drawDynoBase() {
+  if (!ST.m) return;
+  readColors();
+  const dpr = devicePixelRatio || 1, W = dyno.clientWidth || 600, H = dyno.clientHeight || 280;
+  dyno.width = W*dpr; dyno.height = H*dpr;
+  const off = document.createElement('canvas'); off.width = W*dpr; off.height = H*dpr;
+  const g = off.getContext('2d'); g.scale(dpr, dpr);
+  const pts = ST.m.pts, gh = ST.ghost;
+  const pl = 44, pr = 46, pt = 10, pb = 26, w = W-pl-pr, h = H-pt-pb;
+  const rMin = 800, rMax = Math.max(ST.cfg.redline, gh ? gh[gh.length-1].rpm : 0, ST.ref ? ST.ref.pts[ST.ref.pts.length-1].rpm : 0);
+  const all = pts.concat(gh || [], ST.ref ? ST.ref.pts : []);
+  const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const s of [1, 2, 2.5, 5, 10]) if (s*p >= v) return s*p; return 10*p; };
+  const tqMax = nice(Math.max(50, ...all.map(p => p.tq))*1.12/4)*4, hpMax = nice(Math.max(50, ...all.map(p => p.hp))*1.12/4)*4;
+  const X = r => pl + (r-rMin)/(rMax-rMin)*w, Yt = v => pt + h - Math.max(0, v)/tqMax*h, Yp = v => pt + h - Math.max(0, v)/hpMax*h;
+  dynoGeo = {X, Yt, Yp, pt, h, pl, w, rMin, rMax};
+  g.font = '11px "IBM Plex Mono", monospace'; g.lineWidth = 1;
+  // Raster
+  const step = rMax - rMin > 7000 ? 2000 : 1000;
+  g.strokeStyle = COL.line; g.fillStyle = COL.muted; g.textAlign = 'center';
+  for (let r = Math.ceil(rMin/step)*step; r <= rMax; r += step) { g.beginPath(); g.moveTo(X(r)+.5, pt); g.lineTo(X(r)+.5, pt+h); g.stroke(); g.fillText(fmt(r), X(r), H-8); }
+  for (let i = 0; i <= 4; i++) {
+    const y = pt + h - i/4*h; g.beginPath(); g.moveTo(pl, Math.round(y)+.5); g.lineTo(pl+w, Math.round(y)+.5); g.stroke();
+    g.fillStyle = COL.tq; g.textAlign = 'right'; g.fillText(fmt(tqMax*i/4), pl-6, y+4);
+    g.fillStyle = COL.pw; g.textAlign = 'left'; g.fillText(fmt(hpMax*i/4), pl+w+6, y+4);
+  }
+  // Klopfzone
+  g.fillStyle = COL.crit; g.globalAlpha = 0.18;
+  for (const p of pts) if (p.knockOver > 0.5 && p.rpm >= 1500) g.fillRect(X(p.rpm)-w/(pts.length)*0.6, pt, w/pts.length*1.25, h);
+  g.globalAlpha = 1;
+  // Ladedruck
+  if (ST.cfg.turbo) {
+    const bMax = Math.max(0.5, ST.cfg.boost)*1.25;
+    g.strokeStyle = COL.boost; g.lineWidth = 1.5; g.beginPath();
+    pts.forEach((p, i) => { const y = pt + h - (p.pr-1)*1.013/bMax*h*0.4; i ? g.lineTo(X(p.rpm), y) : g.moveTo(X(p.rpm), y); }); g.stroke();
+    g.fillStyle = COL.boost; g.textAlign = 'left'; g.fillText(fmt(ST.cfg.boost, 2) + ' bar', X(pts[pts.length-1].rpm) - 60, pt + h - ST.cfg.boost/bMax*h*0.4 - 6);
+  }
+  const line = (arr, key, Y, col, dash, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); arr.forEach((p, i) => i ? g.lineTo(X(p.rpm), Y(p[key])) : g.moveTo(X(p.rpm), Y(p[key]))); g.stroke(); g.setLineDash([]); };
+  if (gh) { line(gh, 'tq', Yt, COL.ghost, [4, 3], 1.4); line(gh, 'hp', Yp, COL.ghost, [4, 3], 1.4); }
+  if (ST.ref) { g.globalAlpha = 0.6; g.lineCap = 'round'; line(ST.ref.pts, 'tq', Yt, COL.ink, [1, 4], 2); line(ST.ref.pts, 'hp', Yp, COL.ink, [1, 4], 2); g.globalAlpha = 1; g.lineCap = 'butt'; }
+  line(pts, 'tq', Yt, COL.tq, [], 2.4); line(pts, 'hp', Yp, COL.pw, [], 2.4);
+  // Spitzen markieren
+  const m = ST.m;
+  g.fillStyle = COL.pw; g.beginPath(); g.arc(X(m.peakPSRpm), Yp(m.peakPS), 3.5, 0, 7); g.fill();
+  g.fillStyle = COL.tq; g.beginPath(); g.arc(X(m.peakTqRpm), Yt(m.peakTq), 3.5, 0, 7); g.fill();
+  // Drehzahlgrenze
+  g.strokeStyle = COL.crit; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(X(ST.cfg.redline)+.5, pt); g.lineTo(X(ST.cfg.redline)+.5, pt+h); g.stroke(); g.setLineDash([]);
+  dynoImg = off;
+}
+function drawDyno(rpm) {
+  if (!dynoImg) return;
+  const dpr = devicePixelRatio || 1;
+  dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.clearRect(0, 0, dyno.width, dyno.height); dctx.drawImage(dynoImg, 0, 0);
+  dctx.scale(dpr, dpr);
+  const G = dynoGeo;
+  if (S.running && rpm >= 800) {
+    const x = G.X(Math.min(rpm, G.rMax));
+    dctx.strokeStyle = COL.ink; dctx.globalAlpha = 0.5; dctx.beginPath(); dctx.moveTo(x+.5, G.pt); dctx.lineTo(x+.5, G.pt+G.h); dctx.stroke(); dctx.globalAlpha = 1;
+  }
+  if (ST.hover != null) {
+    const pts = ST.m.pts; let p = pts[0];
+    for (const q of pts) if (Math.abs(q.rpm - ST.hover) < Math.abs(p.rpm - ST.hover)) p = q;
+    const x = G.X(p.rpm);
+    dctx.strokeStyle = COL.muted; dctx.setLineDash([3, 3]); dctx.beginPath(); dctx.moveTo(x+.5, G.pt); dctx.lineTo(x+.5, G.pt+G.h); dctx.stroke(); dctx.setLineDash([]);
+    dctx.fillStyle = COL.pw; dctx.beginPath(); dctx.arc(x, G.Yp(p.hp), 4, 0, 7); dctx.fill();
+    dctx.fillStyle = COL.tq; dctx.beginPath(); dctx.arc(x, G.Yt(p.tq), 4, 0, 7); dctx.fill();
+    const lines = [`${fmt(p.rpm)} rpm`, `${fmt(p.hp)} PS`, `${fmt(p.tq)} Nm`];
+    if (ST.cfg.turbo) lines.push(`${fmt((p.pr-1)*1.013, 2)} bar`);
+    if (ST.unlocked >= 3) lines.push(p.knockOver > 0.5 ? `Zündung ${fmt(p.advUsed, 1)}° (klopft, −${fmt(p.knockOver, 1)}°)` : `Zündung ${fmt(p.advUsed, 1)}°`);
+    dctx.font = '12px "IBM Plex Mono", monospace';
+    const bw = Math.max(...lines.map(l => dctx.measureText(l).width)) + 16, bh = lines.length*16 + 10;
+    const W = dyno.clientWidth, bx = x + 12 + bw > W - 4 ? x - 12 - bw : x + 12, by = G.pt + 6;
+    dctx.fillStyle = COL.panel; dctx.strokeStyle = COL.line; dctx.globalAlpha = 0.95; dctx.fillRect(bx, by, bw, bh); dctx.globalAlpha = 1; dctx.strokeRect(bx+.5, by+.5, bw, bh);
+    dctx.textAlign = 'left'; dctx.textBaseline = 'alphabetic';
+    lines.forEach((l, i) => { dctx.fillStyle = i === 1 ? COL.pw : i === 2 ? COL.tq : COL.ink; dctx.fillText(l, bx + 8, by + 19 + i*16); });
+  }
+}
+dyno.addEventListener('pointermove', e => { if (!dynoGeo) return; const r = dyno.getBoundingClientRect(), G = dynoGeo; const x = e.clientX - r.left; ST.hover = x < G.pl || x > G.pl + G.w ? null : G.rMin + (x - G.pl)/G.w*(G.rMax - G.rMin); if (ST.hover != null) setFlag('hovered'); });
+dyno.addEventListener('pointerdown', e => dyno.dispatchEvent(new PointerEvent('pointermove', {clientX:e.clientX, clientY:e.clientY})));
+dyno.addEventListener('pointerleave', () => { ST.hover = null; });
+function refStore() { store.set('ref', ST.ref); }
+function renderRef() { $('lgRef').hidden = !ST.ref; $('refBtn').textContent = ST.ref ? 'Referenz löschen' : 'Als Referenz merken'; if (ST.ref) $('lgRefT').textContent = 'Referenz: ' + ST.ref.name; }
+$('refBtn').onclick = () => {
+  ST.ref = ST.ref ? null : {name:ST.cfg.name + ` (${fmt(ST.m.peakPS)} PS)`, pts:ST.m.pts.filter((p, i) => i % 2 === 0).map(p => ({rpm:p.rpm, tq:p.tq, hp:p.hp}))};
+  refStore(); renderRef(); drawDynoBase();
+};
+addEventListener('resize', () => drawDynoBase());
+
+// ---------- Drehzahlmesser ----------
+const tach = $('tach'), tctx = tach.getContext('2d');
+function drawTach(rpm) {
+  const dpr = devicePixelRatio || 1, W = tach.clientWidth || 300;
+  if (tach.width !== Math.round(W*dpr)) { tach.width = tach.height = Math.round(W*dpr); }
+  const g = tctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, W);
+  const cx = W/2, cy = W/2, R = W*0.44, red = ST.cfg.redline, max = Math.ceil((red + 1000)/1000)*1000;
+  const a0 = Math.PI*0.75, span = Math.PI*1.5, A = r => a0 + Math.min(1.02, r/max)*span;
+  g.lineCap = 'butt';
+  g.strokeStyle = COL.line; g.lineWidth = W*0.012; g.beginPath(); g.arc(cx, cy, R, a0, a0+span); g.stroke();
+  g.strokeStyle = COL.crit; g.lineWidth = W*0.03; g.beginPath(); g.arc(cx, cy, R - W*0.01, A(red), a0+span); g.stroke();
+  if (ST.m) { g.strokeStyle = COL.pw; g.globalAlpha = .55; g.lineWidth = W*0.03; const p = ST.m.peakPSRpm; g.beginPath(); g.arc(cx, cy, R - W*0.01, A(p-150), A(p+150)); g.stroke(); g.globalAlpha = 1; }
+  g.fillStyle = COL.ink; g.strokeStyle = COL.ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const step = max > 10000 ? 2000 : 1000;
+  for (let r = 0; r <= max; r += 500) {
+    const a = A(r), big = r % step === 0, l = big ? W*0.06 : W*0.03;
+    g.lineWidth = big ? 2 : 1; g.beginPath(); g.moveTo(cx + Math.cos(a)*(R-W*0.02), cy + Math.sin(a)*(R-W*0.02)); g.lineTo(cx + Math.cos(a)*(R-W*0.02-l), cy + Math.sin(a)*(R-W*0.02-l)); g.stroke();
+    if (big) { g.font = `600 ${W*0.065}px "Big Shoulders Display", sans-serif`; g.fillText(r/1000, cx + Math.cos(a)*(R-W*0.15), cy + Math.sin(a)*(R-W*0.15)); }
+  }
+  g.font = `500 ${W*0.035}px "IBM Plex Sans", sans-serif`; g.fillStyle = COL.muted; g.fillText('× 1000 U/min', cx, cy + W*0.17);
+  g.font = `800 ${W*0.15}px "Big Shoulders Display", sans-serif`; g.fillStyle = S.cut ? COL.crit : COL.ink; g.fillText(fmt(Math.round(rpm/10)*10), cx, cy + W*0.29);
+  const a = A(rpm);
+  g.strokeStyle = COL.accent; g.lineWidth = W*0.014; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(cx - Math.cos(a)*W*0.05, cy - Math.sin(a)*W*0.05); g.lineTo(cx + Math.cos(a)*(R-W*0.04), cy + Math.sin(a)*(R-W*0.04)); g.stroke();
+  g.fillStyle = COL.ink; g.beginPath(); g.arc(cx, cy, W*0.03, 0, 7); g.fill();
+  if (S.knockVis > 0.05) { g.fillStyle = COL.crit; g.globalAlpha = Math.min(1, S.knockVis*2); g.font = `800 ${W*0.05}px "Big Shoulders Display", sans-serif`; g.fillText('KLOPFEN', cx, cy - W*0.16); g.globalAlpha = 1; }
+}
+
+// ---------- Ventilsteuerzeiten ----------
+const valve = $('valve'), vctx = valve.getContext('2d');
+let crankVis = 0;
+function drawValve(dt) {
+  if ($('valveCard').hidden) return;
+  const c = ST.cfg, dpr = devicePixelRatio || 1, W = valve.clientWidth || 600, H = valve.clientHeight || 150;
+  if (valve.width !== Math.round(W*dpr) || valve.height !== Math.round(H*dpr)) { valve.width = Math.round(W*dpr); valve.height = Math.round(H*dpr); }
+  const g = vctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const pl = 8, pr = 8, top = 22, base = H - 26, w = W - pl - pr, X = a => pl + a/720*w, hh = base - top;
+  const evo = 360 - c.lsa - c.dur/2, evc = evo + c.dur, ivo = 360 + c.lsa - c.dur/2, ivc = ivo + c.dur;
+  // Takte
+  g.font = '11px "IBM Plex Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  ['Arbeiten', 'Ausstossen', 'Ansaugen', 'Verdichten'].forEach((t, i) => { g.fillStyle = i % 2 ? COL.panel2 : COL.panel; g.fillRect(X(i*180), top, w/4, hh); g.fillStyle = COL.muted; g.fillText(t, X(i*180 + 90), 14); });
+  // Überschneidung
+  if (evc > ivo) { g.fillStyle = COL.boost; g.globalAlpha = 0.28; g.fillRect(X(ivo), top, X(evc) - X(ivo), hh); g.globalAlpha = 1; }
+  const lift = (a0, col) => { g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(X(a0), base); for (let a = 0; a <= c.dur; a += 4) { const y = Math.sin(Math.PI*a/c.dur); g.lineTo(X(a0 + a), base - y*y*hh*0.9); } g.lineTo(X(a0 + c.dur), base); g.globalAlpha = 0.15; g.fill(); g.globalAlpha = 1; g.stroke(); };
+  lift(evo, COL.tq); lift(ivo, COL.pw);
+  // OT/UT
+  g.strokeStyle = COL.line; g.lineWidth = 1; g.fillStyle = COL.muted;
+  for (let a = 0; a <= 720; a += 180) { g.beginPath(); g.moveTo(Math.round(X(a))+.5, top); g.lineTo(Math.round(X(a))+.5, base + 4); g.stroke(); g.fillText(a === 360 ? 'OT (Wechsel)' : a % 720 === 0 ? 'OT (Zünd.)' : 'UT', Math.min(W - 30, Math.max(30, X(a))), H - 8); }
+  // Zündfunke
+  if (ST.unlocked >= 3) { const sa = 720 - c.adv; g.strokeStyle = COL.crit; g.lineWidth = 2; g.beginPath(); g.moveTo(X(sa), top); g.lineTo(X(sa), base); g.stroke(); g.fillStyle = COL.crit; g.beginPath(); g.arc(X(sa), top + 6, 4, 0, 7); g.fill(); }
+  // Kurbelstellung in Zeitlupe
+  if (S.running) { crankVis = (crankVis + dt*Math.min(240, S.rpm/30)) % 720; g.fillStyle = COL.ink; g.beginPath(); g.moveTo(X(crankVis), base + 2); g.lineTo(X(crankVis) - 5, base + 10); g.lineTo(X(crankVis) + 5, base + 10); g.fill(); }
+}
+function valveText() {
+  const c = ST.cfg, evo = 360 - c.lsa - c.dur/2, evc = evo + c.dur - 360, ivo = 360 - (360 + c.lsa - c.dur/2), ivc = 360 + c.lsa + c.dur/2 - 540;
+  const ov = Math.round(evc + ivo);
+  $('valveTxt').innerHTML = `Auslass öffnet ${fmt(180 - evo)}° vor UT und schliesst ${fmt(evc)}° nach OT. Einlass öffnet ${fmt(ivo)}° vor OT und schliesst ${fmt(ivc)}° nach UT. ` +
+    (ov > 0 ? `<b>${ov}° Überschneidung:</b> Beide Ventile sind kurz gleichzeitig offen. Das Abgas saugt frische Luft nach, aber nur bei hoher Drehzahl richtig.` : 'Keine Überschneidung: sehr ruhiger Leerlauf, oben wenig Atmung.') +
+    ' Das Dreieck zeigt die Kurbelstellung in Zeitlupe.';
+}
+
+// ---------- Simulation ----------
+const S = {running:false, starting:0, rpm:0, thr:0, idleV:0.05, turboPR:1, cut:false, health:100, blown:null, knockVis:0, prevThr:0, lopeT:0, gas:false, live:{}};
+function startStop() {
+  ensureAudio();
+  if (S.blown) return;
+  if (S.running || S.starting > 0) { S.running = false; S.starting = 0; updStart(); return; }
+  S.starting = 0.9; updStart();
+}
+function updStart() { const b = $('start'); const on = S.running || S.starting > 0; b.textContent = on ? 'STOPP' : 'START'; b.classList.toggle('run', on); }
+$('start').onclick = startStop;
+$('repair').onclick = () => { S.health = 100; S.blown = null; $('blown').hidden = true; updStart(); };
+const gasBtn = $('gas');
+const gasOn = e => { e.preventDefault(); ensureAudio(); S.gas = true; gasBtn.classList.add('on'); try { gasBtn.setPointerCapture(e.pointerId); } catch (x) {} };
+const gasOff = () => { S.gas = false; gasBtn.classList.remove('on'); };
+gasBtn.addEventListener('pointerdown', gasOn); gasBtn.addEventListener('pointerup', gasOff); gasBtn.addEventListener('pointercancel', gasOff); gasBtn.addEventListener('lostpointercapture', gasOff);
+gasBtn.addEventListener('contextmenu', e => e.preventDefault());
+$('thr').addEventListener('input', e => { $('thrv').textContent = Math.round(e.target.value*100) + '%'; ensureAudio(); });
+const typing = () => { const t = document.activeElement; return t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text')); };
+addEventListener('keydown', e => {
+  if (typing() || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (RACE.phase === 'run' && (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyE')) { e.preventDefault(); if (!e.repeat) raceShiftUser(); return; }
+  if (RACE.phase === 'count' && e.code === 'Space') { e.preventDefault(); return; }
+  if (e.code === 'Space') { e.preventDefault(); if (!S.gas) { ensureAudio(); S.gas = true; gasBtn.classList.add('on'); } }
+  else if (e.code === 'KeyS' && !e.repeat) startStop();
+  else if (e.code === 'KeyD' && !e.repeat) { $('dyn').checked = !$('dyn').checked; }
+});
+addEventListener('keyup', e => { if (e.code === 'Space') gasOff(); });
+addEventListener('blur', gasOff);
+
+function damage(amount, why) { S.health -= amount; if (S.health <= 0 && !S.blown) { S.health = 0; S.blown = why; S.running = false; S.starting = 0; $('blownWhy').textContent = why; $('blown').hidden = false; updStart(); } }
+function step(dt) {
+  const c = ST.cfg, m = ST.m, d = m.d;
+  const input = Math.max(+$('thr').value, S.gas ? 1 : 0);
+  S.thr += (input - S.thr)*Math.min(1, dt*14);
+  const dynoOn = $('dyn').checked;
+  const L = S.live = {tq:0, p:null, man:0, fuelCut:false};
+  if (S.starting > 0) {
+    S.starting -= dt; S.rpm += (260 - S.rpm)*Math.min(1, dt*5);
+    if (S.starting <= 0) { S.running = true; S.idleV = 0.04; S.rpm = Math.max(S.rpm, 700); S.lastRpm = S.rpm; updStart(); }
+  }
+  if (!S.running) {
+    if (S.starting <= 0) S.rpm = Math.max(0, S.rpm - dt*(S.rpm*1.6 + 150));
+    S.turboPR += (1 - S.turboPR)*Math.min(1, dt*2); S.cut = false;
+    return;
+  }
+  const idleT = 850 + Math.max(0, d.overlap)*4;
+  if (input < 0.02) S.idleV = Math.min(0.3, Math.max(0, S.idleV + dt*0.0001*(idleT - S.rpm) - 0.00008*(S.rpm - (S.lastRpm || S.rpm))));
+  S.lastRpm = S.rpm;
+  const thrEff = Math.max(S.thr, S.idleV);
+  if (c.turbo) {
+    const ss = boostSS(c, d, S.rpm).pr;
+    const thrF = Math.min(1, Math.max(0, (S.thr - 0.15)/0.6));
+    const tgt = 1 + (ss - 1)*thrF*(dynoOn ? 1 : 0.45);
+    const tau = tgt > S.turboPR ? d.tur.tau : 0.25;
+    S.turboPR += (tgt - S.turboPR)*Math.min(1, dt/tau);
+    if (S.prevThr > 0.5 && S.thr < 0.3 && S.turboPR > 1.2) { AU.bov = Math.min(1, (S.turboPR - 1)*0.9); }
+    if (dynoOn && S.thr > 0.9 && ss > 1.15 && S.turboPR - 1 >= 0.85*(ss - 1)) setFlag('fullBoost');
+  } else S.turboPR = 1;
+  S.prevThr = S.thr;
+  const man = (0.08 + 0.92*Math.pow(thrEff, 0.6))*S.turboPR;
+  if (S.rpm >= c.redline) { S.cut = true; ST.flags.limiter || setFlag('limiter'); if (c.muffler === 3) setFlag('straightLimiter'); }
+  else if (S.rpm < c.redline - 180) S.cut = false;
+  const fuelCut = input < 0.02 && S.rpm > idleT + 400;
+  const p = point(c, d, Math.max(300, S.rpm), man);
+  let tq = (S.cut || fuelCut) ? -(p.fmep + p.pmep)*100*d.disp/(4*Math.PI) : p.tq;
+  let tload = 0;
+  if (dynoOn) { const pk = m.pts.find(q => q.rpm >= m.peakPSRpm) || m.pts[m.pts.length-1]; tload = Math.max(5, pk.tq)/(m.peakPSRpm*m.peakPSRpm)*S.rpm*S.rpm; }
+  const J = 0.06 + 0.06*d.disp;
+  S.rpm += (tq - tload)/J*dt*60/(2*Math.PI);
+  if (S.rpm < 300) { S.running = false; updStart(); toast('Abgewürgt. Drück START.'); }
+  // Schaden & Klopfen
+  const firing = !S.cut && !fuelCut;
+  const over = firing && man > 0.7 ? p.knockOver : -1;
+  S.knock = over > 0.5 ? Math.min(1, (over - 0.5)/5) : 0;
+  S.knockVis += (S.knock - S.knockVis)*Math.min(1, dt*6);
+  if (over > 3) damage(dt*(over - 3)*2.5, 'Starkes Klopfen hat die Kolben beschädigt. Nimm Zündung, Verdichtung oder Ladedruck zurück.');
+  if (p.ps > 26) damage(dt*(p.ps - 26)*10, `Bei ${fmt(p.ps, 1)} m/s Kolbengeschwindigkeit ist ein Pleuel gerissen. Hub kürzer oder Drehzahlgrenze runter.`);
+  if (firing && c.lambda > 1.0 && man > 0.8) damage(dt*(c.lambda - 1)*90*man, 'Zu mager unter Last: Ein Kolben ist geschmolzen. Gemisch fetter stellen (λ 0.80–0.90).');
+  if (firing && p.bmep > 30) damage(dt*(p.bmep - 30)*3, 'Der Zylinderdruck war zu hoch, die Kopfdichtung ist durchgebrannt.');
+  if (d.overlap > 60 && S.rpm < 1400) { S.lopeT += dt; if (S.lopeT > 2) setFlag('lopeIdle'); } else S.lopeT = 0;
+  L.tq = firing ? p.tq : tq; L.p = p; L.man = man; L.fuelCut = fuelCut;
+}
+
+let lastT = performance.now(), uiT = 0;
+function frame(t) {
+  let dt = Math.min(0.05, (t - lastT)/1000); lastT = t;
+  if (ST.m) {
+    const n = Math.ceil(dt/0.004);
+    for (let i = 0; i < n; i++) (RACE.phase === 'count' || RACE.phase === 'run') ? raceStep(dt/n) : step(dt/n);
+    if (ST.mode === 'race') drawRace();
+    drawTach(S.rpm); drawDyno(S.rpm); drawValve(dt); sendAudio();
+    uiT += dt;
+    if (uiT > 0.08) { uiT = 0; updReads(); }
+  }
+  requestAnimationFrame(frame);
+}
+function updReads() {
+  const L = S.live, run = S.running && L.p;
+  const tq = run ? Math.max(0, L.tq) : 0;
+  $('rPS').innerHTML = fmt(tq*S.rpm*2*Math.PI/60/1000*1.35962) + '<em>PS</em>';
+  $('rNm').innerHTML = fmt(tq) + '<em>Nm</em>';
+  { const b = Math.max(-1, (run ? L.man : 1) - 1)*1.013; $('rBoost').innerHTML = (ST.cfg.turbo ? fmt(b, 2) : '–') + `<em>${ST.cfg.turbo && b < -0.02 ? 'bar Unterdruck' : 'bar'}</em>`; }
+  $('rPs').innerHTML = fmt(2*ST.cfg.stroke/1000*S.rpm/60, 1) + '<em>m/s</em>';
+  $('rAdv').innerHTML = (run ? fmt(L.p.advUsed, 1) : '–') + '<em>°</em>';
+  $("rHealth").innerHTML = fmt(Math.max(0, S.health)) + '<em>%</em>';
+  const hb = $('hBar'); hb.style.width = S.health + '%'; hb.style.background = S.health > 60 ? 'var(--ok)' : S.health > 25 ? 'var(--warn)' : 'var(--crit)';
+}
+
+// ---------- Ton ----------
+const AU = {ctx:null, node:null, dsp:null, port:null, gain:null, bov:0, ok:false};
+// iPhone: Ton auch bei Stummschalter (Audio-Sitzung auf «Wiedergabe» stellen)
+function unlockIOSAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (AU.keep) { AU.keep.play().catch(() => {}); return; }
+  try {
+    const n = 4000, buf = new ArrayBuffer(44 + n*2), v = new DataView(buf), w = (o, s) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, 36 + n*2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n*2, true);
+    const a = new Audio(URL.createObjectURL(new Blob([buf], {type:'audio/wav'})));
+    a.loop = true; a.setAttribute('playsinline', ''); a.play().catch(() => {}); AU.keep = a;
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (!AU.ctx) return;
+  if (document.hidden) { AU.ctx.suspend().catch(() => {}); if (AU.keep) AU.keep.pause(); }
+  else { AU.ctx.resume().catch(() => {}); if (AU.keep) AU.keep.play().catch(() => {}); }
+});
+function ensureAudio() {
+  unlockIOSAudio();
+  if (AU.ctx) { if (AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const ctx = AU.ctx = new AC();
+  const gain = AU.gain = ctx.createGain(); gain.gain.value = $('snd').checked ? 1 : 0;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.15;
+  const conv = ctx.createConvolver(), wet = ctx.createGain(); wet.gain.value = 0.22;
+  const len = Math.round(ctx.sampleRate*1.1), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const b = ir.getChannelData(ch); for (let i = 0; i < len; i++) b[i] = (Math.random()*2-1)*Math.pow(1 - i/len, 3.2)*(i < 200 ? i/200 : 1); }
+  conv.buffer = ir;
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 28;
+  const pre = ctx.createGain(); pre.gain.value = 2;
+  const connect = src => { src.connect(pre); pre.connect(hp); hp.connect(comp); hp.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(gain); gain.connect(ctx.destination); AU.node = src; AU.ok = true; pushAudioCfg(); };
+  const fallback = () => {
+    AU.dsp = new (new Function(DSP_SRC + ';return EngineDSP')())(ctx.sampleRate);
+    const sp = ctx.createScriptProcessor(1024, 0, 2);
+    sp.onaudioprocess = e => AU.dsp.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), e.outputBuffer.length);
+    connect(sp);
+  };
+  try {
+    const src = DSP_SRC + `\nclass P extends AudioWorkletProcessor{constructor(){super();this.d=new EngineDSP(sampleRate);this.port.onmessage=e=>{if(e.data.cfg)this.d.setCfg(e.data.cfg);if(e.data.p){const b=e.data.p.bov;Object.assign(this.d.p,e.data.p);if(!b)this.d.p.bov=0;}};}process(i,o){const out=o[0];this.d.render(out[0],out[1]||out[0],out[0].length);return true;}}\nregisterProcessor('engine',P);`;
+    const url = URL.createObjectURL(new Blob([src], {type:'application/javascript'}));
+    ctx.audioWorklet.addModule(url).then(() => { const n = new AudioWorkletNode(ctx, 'engine', {numberOfInputs:0, outputChannelCount:[2]}); AU.port = n.port; connect(n); }).catch(fallback);
+  } catch (e) { fallback(); }
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  setTimeout(() => { if (ctx.state !== 'running') toast('Kein Ton? Tipp nochmal auf START. Am iPhone: Stummschalter aus.'); }, 1500);
+}
+function audioCfg() {
+  const c = ST.cfg, d = ST.m.d, lay = LAYOUTS[c.layout];
+  return {events:lay.ev, uneq:!!lay.uneq, primCm:c.prim, dur:c.dur, lsa:c.lsa, lp:d.muff.lp, mufGain:[0.9, 0.75, 0.5, 0.25][c.muffler], turbo:c.turbo,
+    ccScale:Math.sqrt(d.cc/500), intakeLoud:Math.min(1.4, c.tb/90), tailM:2.4,
+    knockHz:Math.max(4500, Math.min(9000, 1.84*900/(Math.PI*c.bore/1000))), width:lay.ev.some(e => e[1]) ? 0.2 : 0.5};
+}
+function pushAudioCfg() { if (!AU.ok || !ST.m) return; const cfg = audioCfg(); if (AU.port) AU.port.postMessage({cfg}); else if (AU.dsp) AU.dsp.setCfg(cfg); }
+function sendAudio() {
+  if (!AU.ok) return;
+  const c = ST.cfg, L = S.live, d = ST.m.d;
+  const load = S.running && L.p && !S.cut && !L.fuelCut ? Math.min(1.3, Math.max(0, L.p.imep/14)) : 0;
+  const p = {rpm:S.rpm, load, cut:S.cut, fuelCut:!!L.fuelCut, pop:S.rpm > 2200 ? d.muff.pop : 0,
+    lope:Math.min(1.2, Math.max(0, d.overlap)/70)*Math.min(1, Math.max(0, 1 - (S.rpm - 900)/2500))*(1 - 0.5*Math.min(1, load)),
+    knock:S.knock*0.6, spool:c.turbo ? Math.min(1, Math.max(0, (S.turboPR - 1)/1.4)) : 0, flow:S.running ? S.rpm/c.redline*Math.max(S.thr, 0.05) : 0,
+    starter:S.starting > 0, running:S.running, thr:S.running ? Math.max(S.thr, S.idleV) : 0, vol:+$('vol').value, bov:AU.bov};
+  AU.bov = 0;
+  if (AU.port) AU.port.postMessage({p}); else if (AU.dsp) { const b = p.bov; Object.assign(AU.dsp.p, p); if (!b) AU.dsp.p.bov = 0; }
+}
+$('snd').addEventListener('change', e => { ensureAudio(); if (AU.gain) AU.gain.gain.value = e.target.checked ? 1 : 0; });
+
+// ---------- Start ----------
+readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); drawDynoBase(); });
+new MutationObserver(() => { readColors(); drawDynoBase(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+renderControls(); recompute(); renderLog(); renderGarage(); renderRef();
+if (!LESSONS[ST.les.s] || ST.les.s > ST.unlocked) ST.les = {s:1, i:0};
+setMode(ST.mode); enterStep(ST.les.s, Math.min(ST.les.i, lessonOf(ST.les.s).length));
+ST.committed = {cfg:Object.assign({}, ST.cfg), m:ST.m};
+window.__kwBoot = false;
+
+// ---------- Speichern im Claude-Konto (privat pro Person, über Geräte hinweg) ----------
+var CLOUD = {ref:null, timer:null, busy:false, again:false, ready:false};
+function bundle() {
+  return {v:1, t:Date.now(), cfg:ST.cfg, done:[...ST.done], unlocked:ST.unlocked, steps:[...ST.stepsDone], after:ST.afterMap,
+    garage:ST.garage, ref:ST.ref, mode:ST.mode, les:ST.les, runs:ST.runs, nick:ST.nick};
+}
+function setSaveState(t, ok) { const el = $('saveState'); el.textContent = t; el.classList.toggle('ok', !!ok); }
+function cloudDirty() {
+  if (!CLOUD || !CLOUD.ready) return;
+  clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(cloudSave, 1200);
+}
+async function cloudSave() {
+  if (!CLOUD.ref) return;
+  if (CLOUD.busy) { CLOUD.again = true; return; }
+  CLOUD.busy = true;
+  try { await CLOUD.ref.set(bundle()); setSaveState('✓ In deinem Konto gespeichert', true); }
+  catch (e) { setSaveState('Speichern im Konto fehlgeschlagen, nur auf diesem Gerät gespeichert'); }
+  CLOUD.busy = false;
+  if (CLOUD.again) { CLOUD.again = false; cloudSave(); }
+}
+function applyBundle(b) {
+  ST.cfg = clampCfg(b.cfg || ST.cfg, DEFAULT_CFG);
+  ST.done = new Set(b.done || []); ST.unlocked = Math.min(6, Math.max(1, b.unlocked || 1));
+  ST.stepsDone = new Set(b.steps || []); ST.afterMap = b.after || {};
+  ST.garage = Array.isArray(b.garage) ? b.garage : []; ST.ref = b.ref || null;
+  ST.runs = Array.isArray(b.runs) ? b.runs : []; ST.nick = b.nick || ''; try { localStorage.setItem('kw_runs', JSON.stringify(ST.runs)); localStorage.setItem('kw_nick', JSON.stringify(ST.nick)); } catch (e) {} if (typeof renderRanking === 'function') renderRanking();
+  try { for (const [k, v] of Object.entries({cfg:ST.cfg, done:[...ST.done], unlocked:ST.unlocked, steps:[...ST.stepsDone], after:ST.afterMap, garage:ST.garage, ref:ST.ref})) localStorage.setItem('kw_' + k, JSON.stringify(v)); } catch (e) {}
+  ST.log = []; ST.ghost = null;
+  renderControls(); recompute(); CONTROLS.forEach(c => syncInputs(c.k)); renderLog(); renderGarage(); renderRef(); renderTaskCard();
+  ST.committed = {cfg:Object.assign({}, ST.cfg), m:ST.m};
+  const L = b.les && LESSONS[b.les.s] && b.les.s <= ST.unlocked ? b.les : {s:1, i:0};
+  setMode(['learn', 'shop', 'garage', 'f1', 'race'].includes(b.mode) ? b.mode : ST.mode); enterStep(L.s, Math.min(L.i, lessonOf(L.s).length));
+}
+(async () => {
+  if (!window.claude || !window.claude.use) return;
+  try {
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    CLOUD.ref = db.doc('data/users/' + id + '/kolbenwerk');
+    const snap = await CLOUD.ref.get();
+    const localT = Number(store.get('t', 0)) || 0;
+    if (snap.exists) {
+      const b = snap.data();
+      if (b && (Number(b.t) || 0) > localT) { window.__kwBoot = true; applyBundle(b); window.__kwBoot = false; try { localStorage.setItem('kw_t', String(b.t)); } catch (e) {} }
+    }
+    CLOUD.ready = true;
+    setSaveState('✓ In deinem Konto gespeichert', true);
+    if (!snap.exists || (Number(snap.data().t) || 0) < localT) cloudSave();
+  } catch (e) { setSaveState('Speichert nur auf diesem Gerät'); }
+})();
+if (document.fonts) document.fonts.ready.then(() => drawDynoBase());
+requestAnimationFrame(frame);
+
+// ===== Rennen: Beschleunigungsrennen, selbst schalten, Rangliste =====
+var RACE = {phase:'idle', st:null, countT:0, opp:null, oppX:0, oppV:0, limT:0, shifts:[], flashT:0, lastP:null, result:null};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
+
+// Echte Autos (Werksangaben / Tests, gerundet). Verlauf wird aus 0–100, 0–200 und Vmax angenähert.
+const OPPONENTS = [
+  {id:'gti', name:'VW Golf GTI', ps:245, t100:6.2, t200:24.5, vmax:250},
+  {id:'yaris', name:'Toyota GR Yaris', ps:280, t100:5.5, t200:20.5, vmax:230},
+  {id:'911', name:'Porsche 911 Carrera S', ps:450, t100:3.5, t200:12.4, vmax:308},
+  {id:'gtr', name:'Nissan GT-R', ps:570, t100:2.8, t200:10.8, vmax:315},
+  {id:'svj', name:'Lamborghini Aventador SVJ', ps:770, t100:2.8, t200:8.6, vmax:350},
+  {id:'sf90', name:'Ferrari SF90 Stradale', ps:1000, t100:2.5, t200:6.7, vmax:340},
+  {id:'plaid', name:'Tesla Model S Plaid', ps:1020, t100:2.1, t200:6.4, vmax:322},
+  {id:'chiron', name:'Bugatti Chiron', ps:1500, t100:2.4, t200:6.1, vmax:420},
+  {id:'f1', name:'Formel-1-Auto', ps:1000, t100:2.6, t200:4.8, vmax:350},
+];
+function buildOpp(o) {
+  const V = o.vmax/3.6, a = -Math.log(1 - 100/o.vmax), b = -Math.log(1 - 200/o.vmax);
+  o.p = Math.log(b/a)/Math.log(o.t200/o.t100); o.tau = o.t100/Math.pow(a, 1/o.p); o.V = V;
+  let x = 0, t = 0; o.stats = {t100:o.t100, t200:o.t200, t300:null, qm:null, vTop:o.vmax};
+  while (t < 60) { const v = oppSpeed(o, t); x += v*0.01; t += 0.01; if (!o.stats.t300 && v*3.6 >= 300) o.stats.t300 = t; if (!o.stats.qm && x >= 402.34) o.stats.qm = {t, v:v*3.6}; if (o.stats.qm && (o.stats.t300 || t > 40)) break; }
+  return o;
+}
+for (const o of OPPONENTS) buildOpp(o);
+function oppSpeed(o, t) { return t <= 0 ? 0 : o.V*(1 - Math.exp(-Math.pow(t/o.tau, o.p))); }
+
+$('opp').innerHTML = OPPONENTS.map(o => `<option value="${o.id}">${o.name} (${o.ps} PS)</option>`).join('');
+function pickOpp() { const ps = ST.m ? ST.m.peakPS : 200; const o = OPPONENTS.slice().sort((a, b) => a.ps - b.ps).find(o => o.ps >= ps*0.9) || OPPONENTS[OPPONENTS.length - 2]; $('opp').value = o.id; }
+pickOpp();
+var CUSTOM = null, selKey = '';
+const oppOf = id => (id === 'custom' && CUSTOM) ? CUSTOM : OPPONENTS.find(o => o.id === id) || OPPONENTS[0];
+
+// ---------- Ablauf ----------
+const shiftBtn = $('shiftBtn');
+function setFlash(t, bad, dur) { const f = $('flash'); f.textContent = t; f.className = 'flash' + (bad ? ' bad' : ''); f.hidden = false; RACE.flashT = dur || 0.7; }
+function raceStart() {
+  ensureAudio();
+  if (S.blown) { $('raceMsg').textContent = 'Der Motor ist kaputt. Repariere ihn zuerst (Werkstatt oder Drehzahlmesser).'; $('raceMsg').className = 'msg err'; return; }
+  ensureAcc(true);
+  RACE.st = raceInit(ST.cfg, ST.m); RACE.opp = oppOf($('opp').value); RACE.oppX = 0; RACE.oppV = 0; RACE.limT = 0; RACE.shifts = []; RACE.result = null; RACE.vmax = 0;
+  RACE.phase = 'count'; RACE.countT = 0;
+  S.running = true; S.starting = 0; S.gas = false; updStart();
+  clearTimeout(RACE.offT); $('raceStart').disabled = false; $('raceStart').textContent = 'Neu starten'; shiftBtn.disabled = true; shiftBtn.textContent = 'HOCHSCHALTEN ▲'; $('lights').hidden = false; $('lights').className = 'lights';
+  $('lights').querySelectorAll('i').forEach(i => i.classList.remove('on'));
+  $('raceMsg').textContent = ''; $('flash').hidden = true;
+  renderSplits();
+}
+$('raceStart').onclick = raceStart;
+shiftBtn.addEventListener('pointerdown', e => { e.preventDefault(); raceShiftUser(); });
+
+function raceShiftUser() {
+  if (RACE.phase !== 'run') return;
+  const st = RACE.st; if (st.gi >= st.cs.R.length - 1 || st.shiftT > 0) return;
+  const opt = st.cs.shift[st.gi], red = ST.cfg.redline;
+  let q = 'perfekt';
+  if (RACE.limT > 0.12) q = 'spät';
+  else if (st.rpm < opt - 0.07*red) q = 'früh';
+  RACE.shifts.push({gear:st.gi + 1, rpm:Math.round(st.rpm), opt, q});
+  setFlash(q === 'perfekt' ? 'PERFEKT' : q === 'früh' ? 'ZU FRÜH' : 'ZU SPÄT', q !== 'perfekt', 0.6);
+  raceShift(st); RACE.limT = 0;
+}
+
+function raceStep(dt) {
+  const c = ST.cfg, st = RACE.st, d = ST.m.d;
+  if (RACE.flashT > 0) { RACE.flashT -= dt; if (RACE.flashT <= 0) $('flash').hidden = true; }
+  if (RACE.phase === 'count') {
+    RACE.countT += dt;
+    const n = Math.min(3, Math.floor(RACE.countT/0.8));
+    $('lights').querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', i < n));
+    S.rpm += (st.cs.launch - S.rpm)*Math.min(1, dt*6); S.cut = false; S.thr = 0.55; S.idleV = 0;
+    const p = st.cs.tqAt(S.rpm, st.bf*0.5); S.live = {tq:p.tq*0.4, p, man:0.6, fuelCut:false}; S.turboPR = 1;
+    if (RACE.countT >= 3.0) { RACE.phase = 'run'; $('lights').className = 'lights go'; setTimeout(() => { if (RACE.phase !== 'count') $('lights').hidden = true; }, 600); shiftBtn.disabled = false; shiftBtn.textContent = 'HOCHSCHALTEN ▲'; setFlash('LOS!', false, 0.5); }
+    return;
+  }
+  if (st.x > 402.34 && st.v > 83) dt *= 3;
+  raceTick(st, c, dt); RACE.vmax = Math.max(RACE.vmax || 0, st.v);
+  if (st.cut) RACE.limT += dt;
+  RACE.oppV = oppSpeed(RACE.opp, st.t); RACE.oppX += RACE.oppV*dt;
+  const p = st.p || RACE.lastP; if (st.p) RACE.lastP = st.p;
+  const pr = c.turbo ? 1 + (boostSS(c, d, Math.min(st.rpm, c.redline)).pr - 1)*st.bf : 1;
+  S.rpm = st.rpm; S.cut = st.cut; S.running = true; S.thr = st.shiftT > 0 ? 0 : 1; S.idleV = 0; S.turboPR = pr;
+  S.live = {tq:p ? p.tq : 0, p, man:pr, fuelCut:st.shiftT > 0};
+  if (p && st.shiftT <= 0 && !st.cut) {
+    S.knock = p.knockOver > 0.5 ? Math.min(1, (p.knockOver - 0.5)/5) : 0;
+    if (p.knockOver > 3) damage(dt*(p.knockOver - 3)*2.5, 'Starkes Klopfen hat die Kolben beschädigt. Nimm Zündung, Verdichtung oder Ladedruck zurück.');
+    if (p.ps > 26) damage(dt*(p.ps - 26)*10, `Bei ${fmt(p.ps, 1)} m/s Kolbengeschwindigkeit ist ein Pleuel gerissen.`);
+    if (c.lambda > 1.0) damage(dt*(c.lambda - 1)*90, 'Zu mager unter Last: Ein Kolben ist geschmolzen.');
+    if (p.bmep > 30) damage(dt*(p.bmep - 30)*3, 'Der Zylinderdruck war zu hoch, die Kopfdichtung ist durchgebrannt.');
+  }
+  if (st.spin && RACE.flashT <= 0) setFlash('RÄDER DREHEN DURCH', true, 0.25);
+  if (st.cut && st.gi < st.cs.R.length - 1 && RACE.limT > 0.15 && RACE.flashT <= 0) setFlash('BEGRENZER – SCHALTEN!', true, 0.3);
+  if (S.blown) return raceFinish(true);
+  if (RACE.limT > 4 && st.gi < st.cs.R.length - 1) { setFlash('IM BEGRENZER STECKEN GEBLIEBEN', true, 2); return raceFinish(false); }
+  if (raceDone(st)) raceFinish(false);
+}
+
+function raceFinish(dnf) {
+  const st = RACE.st, o = RACE.opp, c = ST.cfg;
+  RACE.phase = 'done'; shiftBtn.disabled = true; shiftBtn.textContent = dnf ? 'MOTORSCHADEN' : 'ZIEL – RENNEN VORBEI'; $('raceStart').disabled = false; $('raceStart').textContent = 'Nochmal fahren';
+  $('lights').hidden = true;
+  S.thr = 0; S.gas = false; S.cut = false;
+  clearTimeout(RACE.offT); RACE.offT = setTimeout(() => { if (RACE.phase === 'done') { S.running = false; updStart(); } }, 1000);
+  const perfect = RACE.shifts.filter(s => s.q === 'perfekt').length;
+  const run = {id:Date.now().toString(36), name:c.name, ps:Math.round(ST.m.peakPS), layout:c.layout, turbo:c.turbo,
+    t100:st.sp.t100 || null, t200:st.sp.t200 || null, t300:st.sp.t300 || null, qm:st.sp.qm ? +st.sp.qm.t.toFixed(3) : null, qmv:st.sp.qm ? Math.round(st.sp.qm.v) : null,
+    vTop:Math.round(!dnf && RACE.vmax ? RACE.vmax*3.6 : st.cs.vTop*3.6), shifts:`${perfect}/${RACE.shifts.length}`, opp:o.id, dnf:!!dnf, at:Date.now(), cfg:Object.assign({}, c)};
+  const win = !dnf && run.qm && o.stats.qm && run.qm < o.stats.qm.t;
+  RACE.result = {run, win};
+  if (!dnf && run.qm) { ST.runs.unshift(run); ST.runs = ST.runs.slice(0, 50); store.set('runs', ST.runs); RACE.newId = run.id; }
+  renderSplits(); renderRanking();
+  setFlash(dnf ? 'MOTORSCHADEN' : win ? 'GEWONNEN!' : 'VERLOREN', dnf || !win, 2.5);
+}
+
+// ---------- Anzeige ----------
+function splitRow(label, mine, theirs, unit, lowerBetter = true, dec = 2) {
+  let delta = '';
+  if (mine != null && theirs != null) { const dd = mine - theirs; const good = lowerBetter ? dd < 0 : dd > 0; delta = `<em class="${good ? 'pos' : 'neg'}">${dd > 0 ? '+' : '−'}${fmt(Math.abs(dd), dec)}</em>`; }
+  return `<div class="split"><small>${label}</small><b>${mine != null ? fmt(mine, dec) + ' ' + unit : '–'}</b>${delta}<small>${esc(RACE.opp ? RACE.opp.name : '')}: ${theirs != null ? fmt(theirs, dec) + ' ' + unit : '–'}</small></div>`;
+}
+function renderSplits() {
+  const st = RACE.st, o = RACE.opp || oppOf($('opp').value), sp = st ? st.sp : {};
+  let h = splitRow('0–100 km/h', sp.t100, o.stats.t100, 's') + splitRow('0–200 km/h', sp.t200, o.stats.t200, 's') + splitRow('0–300 km/h', sp.t300, o.stats.t300, 's') +
+    splitRow('¼ Meile', sp.qm ? sp.qm.t : null, o.stats.qm ? o.stats.qm.t : null, 's') + splitRow(RACE.phase === 'done' ? 'Top Speed (erreicht)' : 'Top Speed (berechnet)', st ? (RACE.phase === 'done' && RACE.vmax ? RACE.vmax*3.6 : st.cs.vTop*3.6) : null, o.vmax, 'km/h', false, 0);
+  $('splits').innerHTML = h;
+  const r = RACE.result;
+  if (r) {
+    const run = r.run, sh = RACE.shifts;
+    const tips = [];
+    if (sh.some(s => s.q === 'früh')) tips.push('Du hast teils zu früh geschaltet. Warte, bis die Schaltlichter blau blinken.');
+    if (sh.some(s => s.q === 'spät')) tips.push('Du bist im Begrenzer hängen geblieben. Dort beschleunigt das Auto nicht.');
+    if (RACE.st.sp.t100 && RACE.st.sp.t100 < 2.7) tips.push('Bis 100 km/h drehen die Räder durch: Mehr PS bringen da nichts mehr, erst ab 200 km/h zählt die Leistung.');
+    $('raceHint').innerHTML = run.dnf ? '<b>Motorschaden.</b> Der Motor hat das Rennen nicht überlebt. Schau in der Werkstatt bei den Warnungen nach und repariere ihn.'
+      : `<b>${r.win ? 'Gewonnen' : 'Verloren'} gegen ${esc(RACE.opp.name)}</b> (über die ¼ Meile). Schaltpunkte: ${run.shifts} perfekt. ${tips.join(' ')}`;
+  } else $('raceHint').innerHTML = 'Das Auto gibt selbst Vollgas. Du schaltest: <b>Leertaste</b>, <b>Pfeil hoch</b> oder der Knopf. Am besten, wenn die Lichter blau blinken.';
+}
+function updHud() {
+  const st = RACE.st, c = ST.cfg;
+  const kmh = st && RACE.phase !== 'idle' ? st.v*3.6 : 0, rpm = S.rpm;
+  $('hSpeed').textContent = fmt(kmh); $('hGear').textContent = st ? st.gi + 1 : 1; $('hRpm').textContent = fmt(Math.round(rpm/10)*10);
+  $('hTime').textContent = st ? st.t.toFixed(2) : '0.00';
+  $('hRpmBar').style.width = Math.min(100, rpm/c.redline*100) + '%';
+  const opt = st && st.gi < st.cs.R.length - 1 ? st.cs.shift[st.gi] : c.redline;
+  const start = opt*0.7, f = Math.max(0, Math.min(1, (rpm - start)/(opt - start)));
+  const leds = $('leds'), n = Math.round(f*10);
+  if (leds.children.length !== 10) leds.innerHTML = '<i></i>'.repeat(10);
+  const blink = RACE.phase === 'run' && rpm >= opt - 30 && st.gi < st.cs.R.length - 1;
+  leds.classList.toggle('blink', blink && (performance.now() % 200 < 110));
+  [...leds.children].forEach((el, i) => el.className = i < n ? (i < 5 ? 'g' : i < 8 ? 'y' : 'r') : '');
+  if (RACE.phase === 'run' || RACE.phase === 'done') renderSplitsLive();
+}
+let lastSplitKey = '';
+function renderSplitsLive() { const sp = RACE.st.sp, k = [sp.t100, sp.t200, sp.t300, sp.qm && sp.qm.t, RACE.phase].join('|'); if (k !== lastSplitKey) { lastSplitKey = k; renderSplits(); } }
+
+const track = $('track'), tk = track.getContext('2d');
+function drawRace() {
+  const dpr = devicePixelRatio || 1, W = track.clientWidth || 600, H = track.clientHeight || 230;
+  if (track.width !== Math.round(W*dpr) || track.height !== Math.round(H*dpr)) { track.width = Math.round(W*dpr); track.height = Math.round(H*dpr); }
+  const g = tk; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const st = RACE.st, px = st ? st.x : 0, ox = RACE.oppX;
+  const span = Math.max(45, Math.min(80, W/11)), ppm = W/span, cam = px - span*0.3, X = m => (m - cam)*ppm;
+  g.fillStyle = '#5d7a4a'; g.fillRect(0, 0, W, H);
+  const rt = H*0.14, rb = H*0.86, mid = (rt + rb)/2;
+  g.fillStyle = '#30353c'; g.fillRect(0, rt, W, rb - rt);
+  g.fillStyle = '#e8e8e8'; g.fillRect(0, rt, W, 3); g.fillRect(0, rb - 3, W, 3);
+  g.fillStyle = '#d9d9d9';
+  for (let m = Math.floor(cam/8)*8; m < cam + span + 8; m += 8) g.fillRect(X(m), mid - 1.5, 4*ppm, 3);
+  g.font = '600 12px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let m = Math.max(0, Math.floor(cam/50)*50); m < cam + span + 50; m += 50) {
+    g.fillStyle = '#fff'; g.fillRect(X(m) - 1, rt - 10, 2, 10); g.fillRect(X(m) - 1, rb, 2, 10);
+    if (m % 100 === 0 && m > 0) { g.fillStyle = '#fff'; g.fillText(m + ' m', X(m), rt - 18 < 6 ? 8 : rt - 18); }
+  }
+  const finish = (m, label) => {
+    const x = X(m); if (x < -30 || x > W + 30) return;
+    const sq = Math.max(4, (rb - rt)/12);
+    for (let i = 0; i*sq < rb - rt; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#111' : '#fff'; g.fillRect(x + j*sq, rt + i*sq, sq, sq); }
+    g.fillStyle = '#fff'; g.fillText(label, x + sq, rb + 18 > H - 6 ? H - 8 : rb + 18);
+  };
+  g.fillStyle = '#fff'; if (X(0) > -10) g.fillRect(X(0), rt, 3, rb - rt);
+  finish(402.34, '¼ Meile'); finish(1000, '1 km');
+  const car = (x, y, col, label) => {
+    const L = 4.6*ppm, Wd = Math.min((rb - rt)*0.32, 2.0*ppm), cx = X(x) - L, cy = y - Wd/2;
+    g.fillStyle = '#111'; [[0.15, -0.12], [0.7, -0.12], [0.15, 0.92], [0.7, 0.92]].forEach(([a, b]) => g.fillRect(cx + a*L, cy + b*Wd, L*0.17, Wd*0.2));
+    g.fillStyle = col; g.beginPath(); g.roundRect ? g.roundRect(cx, cy, L, Wd, Wd*0.35) : g.rect(cx, cy, L, Wd); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(cx + L*0.35, cy + Wd*0.18, L*0.32, Wd*0.64);
+    g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = '600 11px "IBM Plex Sans", sans-serif'; g.fillText(label, Math.max(4, Math.min(W - 120, cx)), cy - 9); g.textAlign = 'center';
+  };
+  const yOpp = rt + (mid - rt)/2, yMe = mid + (rb - mid)/2;
+  const oxPix = X(ox);
+  if (RACE.opp && (RACE.phase !== 'idle')) {
+    if (oxPix > W + 4) { g.fillStyle = '#fff'; g.textAlign = 'right'; g.fillText(`${RACE.opp.name} ▶ +${fmt(ox - px)} m`, W - 8, yOpp); g.textAlign = 'center'; }
+    else if (oxPix < 4.6*ppm*0) { g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(`◀ ${RACE.opp.name} −${fmt(px - ox)} m`, 8, yOpp); g.textAlign = 'center'; }
+    else car(ox, yOpp, '#9aa4ae', RACE.opp.name);
+  }
+  car(px, yMe, COL.accent || '#e09a00', ST.cfg.name || 'Du');
+  if (ST.mode === 'race') updHud();
+}
+
+// ---------- Rangliste ----------
+const METRICS = [['t100', '0–100'], ['t200', '0–200'], ['t300', '0–300'], ['qm', '¼ Meile'], ['vTop', 'Top Speed']];
+var RANKROWS = [];
+let rankMetric = 'qm', rankTab = 'me', board = null, boardErr = '';
+$('rankMetric').innerHTML = METRICS.map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === rankMetric}">${l}</button>`).join('');
+$('rankMetric').onclick = e => { const b = e.target.closest('button'); if (!b) return; rankMetric = b.dataset.k; $('rankMetric').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderRanking(); };
+$('rankTab').onclick = e => { const b = e.target.closest('button'); if (!b) return; rankTab = b.dataset.t; $('rankTab').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (rankTab === 'friends') loadBoard(); renderRanking(); };
+const valOf = (r, k) => k === 'qm' ? (typeof r.qm === 'object' && r.qm ? r.qm.t : r.qm) : r[k];
+const fmtV = (k, v) => v == null ? '–' : k === 'vTop' ? fmt(v) + ' km/h' : fmt(v, 2) + ' s';
+function sortRows(rows, k) { const hi = k === 'vTop'; return rows.filter(r => valOf(r, k) != null).sort((a, b) => hi ? valOf(b, k) - valOf(a, k) : valOf(a, k) - valOf(b, k)); }
+function bestPerName(runs, k) { const m = new Map(); for (const r of runs) { const v = valOf(r, k); if (v == null) continue; const cur = m.get(r.name); if (!cur || (k === 'vTop' ? v > valOf(cur, k) : v < valOf(cur, k))) m.set(r.name, r); } return [...m.values()]; }
+function realRows() { return OPPONENTS.map(o => ({name:o.name, ps:o.ps, real:true, t100:o.stats.t100, t200:o.stats.t200, t300:o.stats.t300, qm:o.stats.qm ? o.stats.qm.t : null, vTop:o.vmax})); }
+const rowKey = r => (r.real ? 'real|' : 'me|') + (r.nick || '') + '|' + r.name;
+function table(rows, k, extra) {
+  if (!rows.length) return '<p class="hint">Noch keine Einträge.</p>';
+  RANKROWS = rows.slice(0, 25);
+  return `<table class="rank"><tbody>${RANKROWS.map((r, i) => `<tr data-i="${i}" title="Antippen: gegen diesen Eintrag fahren" class="${r.real ? 'real' : ''} ${r.id && r.id === RACE.newId ? 'new' : ''} ${rowKey(r) === selKey ? 'sel' : ''}"><td class="n">${i + 1}</td><td>${esc(r.name)}${r.nick ? ` <small>${esc(r.nick)}</small>` : ''}<small>${r.real ? 'Echtes Auto · ' : ''}${fmt(r.ps)} PS${r.shifts ? ' · Schaltung ' + esc(r.shifts) : ''}</small></td><td class="v">${fmtV(k, valOf(r, k))}</td></tr>`).join('')}</tbody></table>${extra || ''}`;
+}
+function renderRanking() {
+  const k = rankMetric;
+  if (rankTab === 'me') {
+    const rows = sortRows(bestPerName(ST.runs, k).concat(realRows()), k);
+    $('rankBody').innerHTML = table(rows, k, `<p class="hint">Deine besten Läufe pro Motor, grau die echten Autos. <b>Tippe einen Eintrag an, dann fährst du im Rennen gegen ihn.</b>${k === 'vTop' ? ' Top Speed ist berechnet: Dort reicht die Leistung gerade noch gegen den Luftwiderstand.' : ''}</p>`);
+  } else renderFriends();
+}
+
+// Freunde: gemeinsame Rangliste (jede Person schreibt nur ihren eigenen Eintrag)
+let DB = null, ME = null, UID = null, OWNER = false;
+async function initBoard() {
+  try {
+    if (!window.claude || !claude.use) return;
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return;
+    DB = db; ME = user; UID = await user.id(); OWNER = await user.isOwner();
+  } catch (e) {}
+}
+async function loadBoard() {
+  if (!DB) { board = null; boardErr = 'Die gemeinsame Rangliste gibt es nur, wenn du Kolbenwerk über den Claude-Link öffnest.'; renderRanking(); return; }
+  try { const q = await DB.collection('board').get(); board = q.docs.filter(d => d.exists).map(d => ({id:d.id, ...d.data()})); boardErr = ''; }
+  catch (e) { board = []; boardErr = 'Rangliste konnte nicht geladen werden.'; }
+  renderRanking();
+}
+function friendRows(k) {
+  const rows = [];
+  for (const doc of board || []) for (const r of (Array.isArray(doc.runs) ? doc.runs : [])) rows.push({...r, nick:String(doc.nick || 'Ohne Namen').slice(0, 30), name:String(r.name || '?').slice(0, 40), ps:Number(r.ps) || 0, t100:Number(r.t100) || null, t200:Number(r.t200) || null, t300:Number(r.t300) || null, qm:Number(r.qm) || null, vTop:Number(r.vTop) || null, shifts:r.shifts ? String(r.shifts).slice(0, 8) : ''});
+  const best = new Map();
+  for (const r of rows) { const v = valOf(r, k); if (v == null) continue; const key = r.nick + '|' + r.name, cur = best.get(key); if (!cur || (k === 'vTop' ? v > valOf(cur, k) : v < valOf(cur, k))) best.set(key, r); }
+  return sortRows([...best.values()], k);
+}
+function bestRunsForBoard() {
+  const pick = new Map();
+  for (const k of ['qm', 't100', 't200', 't300', 'vTop']) for (const r of sortRows(bestPerName(ST.runs, k), k).slice(0, 3)) pick.set(r.id, r);
+  return [...pick.values()].slice(0, 10).map(r => ({name:r.name, ps:r.ps, t100:r.t100, t200:r.t200, t300:r.t300, qm:r.qm, vTop:r.vTop, shifts:r.shifts, at:r.at}));
+}
+function renderFriends() {
+  const k = rankMetric;
+  let h = `<div class="bar" style="margin:0 0 8px"><input type="text" id="nick" maxlength="30" placeholder="Dein Name in der Rangliste" value="${esc(ST.nick)}" aria-label="Dein Name"><button class="btn small pri" id="postBest">Meine Bestzeiten eintragen</button></div><div class="msg" id="boardMsg">${esc(boardErr)}</div>`;
+  h += board ? table(friendRows(k), k) : '<p class="hint">Lade …</p>';
+  h += '<p class="hint">Teile Kolbenwerk über «Share» mit deinen Freunden. Damit sie selbst eintragen können, brauchen sie Bearbeiten-Rechte. Sonst können sie ihr Ergebnis als Code schicken.</p>';
+  h += `<details><summary class="hint" style="cursor:pointer">Ergebnis als Code (für Freunde ohne Schreibrecht)</summary><textarea id="runCode" readonly style="min-height:70px">${esc(JSON.stringify({nick:ST.nick || '', runs:bestRunsForBoard().slice(0, 3)}))}</textarea>${OWNER ? '<p class="hint">Du bist Besitzer: Füg hier den Code eines Freundes ein und trag ihn ein.</p><textarea id="importRun" style="min-height:70px" placeholder="Code eines Freundes"></textarea><button class="btn small" id="importBtn">Eintragen</button>' : ''}</details>`;
+  $('rankBody').innerHTML = h;
+  $('nick').onchange = e => { ST.nick = e.target.value.trim().slice(0, 30); store.set('nick', ST.nick); };
+  $('postBest').onclick = postBest;
+  const ib = $('importBtn'); if (ib) ib.onclick = importRun;
+}
+async function postBest() {
+  const msg = $('boardMsg');
+  ST.nick = $('nick').value.trim().slice(0, 30); store.set('nick', ST.nick);
+  if (!ST.nick) { msg.textContent = 'Gib zuerst einen Namen ein.'; msg.className = 'msg err'; return; }
+  if (!ST.runs.length) { msg.textContent = 'Fahr zuerst ein Rennen.'; msg.className = 'msg err'; return; }
+  if (!DB || !UID) { msg.textContent = 'Das geht nur, wenn du Kolbenwerk über den Claude-Link öffnest.'; msg.className = 'msg err'; return; }
+  try { await DB.doc('board/' + UID).set({nick:ST.nick, runs:bestRunsForBoard(), at:Date.now()}); msg.textContent = 'Eingetragen.'; msg.className = 'msg ok'; loadBoard(); }
+  catch (e) { msg.textContent = 'Du kannst die Rangliste nur ansehen. Kopier unten dein Ergebnis als Code und schick es dem Besitzer der Seite.'; msg.className = 'msg err'; }
+}
+async function importRun() {
+  let o; try { o = JSON.parse($('importRun').value); } catch (e) { $('boardMsg').textContent = 'Das ist kein gültiger Ergebnis-Code.'; $('boardMsg').className = 'msg err'; return; }
+  const runs = (Array.isArray(o.runs) ? o.runs : []).slice(0, 3).map(r => ({name:String(r.name || '?').slice(0, 40), ps:Number(r.ps) || 0, t100:Number(r.t100) || null, t200:Number(r.t200) || null, t300:Number(r.t300) || null, qm:Number(r.qm) || null, vTop:Number(r.vTop) || null, shifts:String(r.shifts || '').slice(0, 8), at:Number(r.at) || Date.now()}));
+  if (!runs.length) { $('boardMsg').textContent = 'Im Code ist kein Lauf.'; return; }
+  try { await DB.doc('board/f_' + Date.now().toString(36)).set({nick:String(o.nick || 'Freund').slice(0, 30), runs, imported:true, at:Date.now()}); $('boardMsg').textContent = 'Eingetragen.'; $('boardMsg').className = 'msg ok'; loadBoard(); }
+  catch (e) { $('boardMsg').textContent = 'Eintragen hat nicht geklappt.'; $('boardMsg').className = 'msg err'; }
+}
+
+$('raceCar').textContent = 'Standardauto · 1350 kg · Allrad · 7 Gänge';
+renderRanking(); renderSplits(); initBoard();
+function raceAbort() {
+  if (RACE.phase === 'count' || RACE.phase === 'run') { RACE.phase = 'idle'; RACE.st = null; RACE.result = null; S.running = false; S.thr = 0; updStart(); }
+  if (RACE.phase === 'done') { S.running = false; updStart(); }
+  $('lights').hidden = true; $('flash').hidden = true; shiftBtn.disabled = true; $('raceStart').disabled = false; $('raceStart').textContent = 'Rennen starten';
+}
+document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('.mode'); if (!b) return; if (b.dataset.mode === 'race') { pickOppIfIdle(); renderSplits(); } else raceAbort(); });
+function pickOppIfIdle() { if (RACE.phase === 'idle' && !selKey) pickOpp(); }
+$('rankBody').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+  const r = RANKROWS[+tr.dataset.i]; if (!r) return;
+  const msg = $('raceMsg');
+  if (RACE.phase === 'run' || RACE.phase === 'count') { msg.textContent = 'Erst das Rennen beenden, dann Gegner wählen.'; msg.className = 'msg err'; return; }
+  if (r.real) { const o = OPPONENTS.find(o => o.name === r.name); if (o) { $('opp').value = o.id; RACE.opp = o; } }
+  else {
+    if (!(r.t100 > 0 && r.t200 > r.t100*1.3 && r.vTop > 215)) { msg.textContent = 'Mit diesem Eintrag geht kein Duell: Ihm fehlt eine 0–200-Zeit (zu schwacher Motor).'; msg.className = 'msg err'; return; }
+    const o = buildOpp({id:'custom', name:r.name + (r.nick ? ' (' + r.nick + ')' : ''), ps:r.ps, t100:r.t100, t200:r.t200, vmax:r.vTop});
+    if (r.t300) o.stats.t300 = r.t300; if (r.qm) o.stats.qm = {t:valOf(r, 'qm'), v:0};
+    CUSTOM = o; let op = $('opp').querySelector('option[value="custom"]');
+    if (!op) { op = document.createElement('option'); op.value = 'custom'; $('opp').appendChild(op); }
+    op.textContent = o.name + ' (' + fmt(o.ps) + ' PS)'; $('opp').value = 'custom'; RACE.opp = o;
+  }
+  selKey = rowKey(r); msg.textContent = 'Gegner: ' + RACE.opp.name; msg.className = 'msg ok';
+  renderSplits(); renderRanking();
+});
+$('opp').onchange = () => { selKey = ''; if (RACE.phase !== 'run' && RACE.phase !== 'count') { RACE.opp = oppOf($('opp').value); renderSplits(); renderRanking(); } };
+
+</script>

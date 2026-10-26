@@ -1,0 +1,444 @@
+<title>Kolbenwerk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: Werkstatt-Pult – links Lernstufe + Regler, Mitte Drehzahlmesser + Prüfstandsdiagramm, rechts Erklärung + Auswirkungen */
+:root{
+  --bg:#e7eaed; --panel:#f5f6f7; --panel2:#eceff2; --ink:#17212b; --muted:#59656f; --line:#c7ced5;
+  --accent:#e09a00; --accent-ink:#8a5d00; --tq:#2c6aa8; --pw:#d48a00; --boost:#3c8f7a;
+  --ok:#2e8a5f; --warn:#b97400; --crit:#c53b3b; --ghost:#8b96a0;
+  --f-display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --panel:#161d25; --panel2:#1c242e; --ink:#e4e9ee; --muted:#8c99a6; --line:#2a3541;
+  --accent:#f2b632; --accent-ink:#f2b632; --tq:#6ea6dd; --pw:#f2b632; --boost:#5cc2a6;
+  --ok:#4cbb87; --warn:#e3a33a; --crit:#ec6363; --ghost:#5d6a77; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --panel:#161d25; --panel2:#1c242e; --ink:#e4e9ee; --muted:#8c99a6; --line:#2a3541;
+  --accent:#f2b632; --accent-ink:#f2b632; --tq:#6ea6dd; --pw:#f2b632; --boost:#5cc2a6;
+  --ok:#4cbb87; --warn:#e3a33a; --crit:#ec6363; --ghost:#5d6a77; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;max-width:1500px;margin:0 auto 14px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{font-family:var(--f-display);font-weight:800;font-size:30px;letter-spacing:.06em;margin:0;line-height:1}
+.brand span{color:var(--muted);font-size:13px}
+.stages{display:flex;gap:4px;flex-wrap:wrap}
+.stg{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+.stg b{font-family:var(--f-display);font-size:17px;font-weight:800;line-height:1}
+.stg .pips{display:flex;gap:2px}.stg .pips i{width:6px;height:6px;border-radius:50%;background:var(--line);display:block}.stg .pips i.on{background:var(--ok)}
+.stg[aria-current="true"]{border-color:var(--accent);background:var(--panel2)}
+@media (max-width:760px){.stg:not([aria-current="true"]) span:not(.pips){display:none}}
+.stg:disabled{opacity:.45;cursor:not-allowed}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--panel2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#1b1300}
+.btn.small{padding:4px 9px;font-size:13px}
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr) 340px;grid-template-areas:"lesson live side";gap:14px;max-width:1500px;margin:0 auto;align-items:start}
+@media (max-width:1240px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"live live" "lesson side"}}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"live" "lesson" "side"}}
+.live{grid-area:live;display:grid;gap:14px;min-width:0}
+.lesson{grid-area:lesson;display:grid;gap:14px;min-width:0}
+.side{grid-area:side;display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px;text-wrap:balance}
+.card h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px;font-weight:600}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+/* Live */
+.cockpit{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:center}
+@media (max-width:560px){.cockpit{grid-template-columns:minmax(0,1fr)}}
+.tachwrap{position:relative;max-width:300px;width:100%;margin:0 auto}
+#tach{width:100%;aspect-ratio:1;display:block;max-width:100%}
+.reads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rd{background:var(--panel2);border-radius:6px;padding:7px 10px;min-width:0}
+.rd small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rd b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:18px;font-weight:500}
+.rd b em{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.health{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.health i{display:block;height:100%;background:var(--ok);width:100%;transition:width .2s}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.gas{min-width:120px;padding:12px 18px;font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:.08em;border-radius:8px;border:2px solid var(--accent);background:transparent;color:var(--accent-ink);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.gas.on{background:var(--accent);color:#1b1300}
+.startb{font-family:var(--f-display);font-weight:800;letter-spacing:.06em;font-size:16px;padding:10px 16px;border-radius:8px}
+.startb.run{border-color:var(--crit);color:var(--crit)}
+.thr{display:flex;align-items:center;gap:8px;flex:1 1 160px;min-width:140px}
+.thr label{font-size:12px;color:var(--muted)}
+.tog{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;user-select:none}
+.tog input[type=checkbox]{width:34px;height:20px;appearance:none;-webkit-appearance:none;background:var(--line);border-radius:10px;position:relative;cursor:pointer;margin:0;flex:none}
+.tog input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--panel);transition:left .15s}
+.tog input[type=checkbox]:checked{background:var(--accent)}.tog input[type=checkbox]:checked::after{left:17px}
+.keys{font-size:12px;color:var(--muted);margin-top:8px}
+.keys kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 4px;background:var(--panel2)}
+.blown{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:color-mix(in srgb,var(--panel) 88%,transparent);border-radius:50%;padding:30px}
+.blown[hidden],.toast[hidden]{display:none}
+.blown b{font-family:var(--f-display);font-size:24px;color:var(--crit);letter-spacing:.04em}
+.blown p{margin:0;font-size:13px}
+/* Diagramm */
+.dynohead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:16px;height:3px;display:inline-block;border-radius:2px}
+#dyno{width:100%;height:280px;display:block;margin-top:8px;touch-action:pan-y}
+#valve{width:100%;height:150px;display:block;margin-top:8px}
+.hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.introc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-color:var(--accent)}
+.introc[hidden]{display:none}
+.introc ol{margin:4px 0 0;padding-left:20px}
+.introc li{margin:2px 0}
+.sum{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
+.sum div{min-width:0}.sum small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sum b{font-family:var(--f-display);font-weight:800;font-size:26px;line-height:1.1}.sum b em{font-family:var(--f-body);font-style:normal;font-weight:500;font-size:13px;color:var(--muted);margin-left:3px}
+/* Lernstufe */
+.intro{margin:0 0 10px;color:var(--ink)}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tasks li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:13.5px}
+.tasks li i{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;margin-top:1px}
+.tasks li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.tasks li.done span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--ok)}
+.grp{border-top:1px solid var(--line);padding-top:4px;margin-top:6px}
+.grp:first-child{border-top:0;margin-top:0;padding-top:0}
+.grp h3 b{color:var(--accent-ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 26px;gap:2px 8px;align-items:center;padding:6px 0;border-radius:6px}
+.row.sel{background:var(--panel2);box-shadow:0 0 0 6px var(--panel2)}
+.row label{font-weight:500;font-size:13.5px;cursor:pointer}
+.row output{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent-ink);text-align:right;white-space:nowrap}
+.row .q{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);padding:0}
+.row .q:hover{border-color:var(--accent);color:var(--accent-ink)}
+.row input[type=range],.row select{grid-column:1/-1;width:100%}
+.row select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2)}
+.row.dis{opacity:.45}
+input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);margin-top:-6px;border:2px solid var(--panel)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--panel)}
+.locked{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:8px 10px;margin-top:10px}
+.locked b{color:var(--ink)}
+/* Erklärung */
+.ex dl{margin:0;display:grid;gap:8px}
+.ex dt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ex dd{margin:0}
+.ex .now{background:var(--panel2);border-radius:6px;padding:8px 10px;font-size:13px}
+.ex .up::before{content:"▲ ";color:var(--ok);font-size:10px}.ex .dn::before{content:"▼ ";color:var(--crit);font-size:10px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.log li{border-left:3px solid var(--line);padding:2px 0 2px 10px;font-size:13px}
+.log li:first-child{border-left-color:var(--accent)}
+.log .h{font-weight:600}
+.log .d{display:flex;flex-wrap:wrap;gap:2px 10px;font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums}
+.pos{color:var(--ok)}.neg{color:var(--crit)}
+.log .why{color:var(--muted);margin-top:2px}
+.empty{color:var(--muted);font-size:13px;margin:0}
+.warns{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.warns li{border-radius:6px;padding:8px 10px;background:var(--panel2);font-size:13px;border-left:3px solid var(--muted)}
+.warns li.crit{border-left-color:var(--crit)}.warns li.warn{border-left-color:var(--warn)}
+.warns b{display:block}.warns li.crit b{color:var(--crit)}.warns li.warn b{color:var(--warn)}
+.okmsg{color:var(--ok);font-weight:500;font-size:13px;margin:0}
+textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:8px;resize:vertical}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.bar select,.bar input[type=text]{border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:5px 8px;min-width:0;flex:1 1 140px}
+.msg{font-size:12.5px;margin-top:6px;min-height:1em}
+.msg.err{color:var(--crit)}.msg.ok{color:var(--ok)}
+.garage{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.garage li{display:flex;gap:6px;align-items:center;font-size:13px}.garage li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:500;font-size:14px;z-index:20;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.savest{font-weight:600}.savest.ok{color:var(--ok)}
+.foot{max-width:1500px;margin:18px auto 0;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* Modi */
+body{font-size:15px}
+.modes{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px}
+.mode{border:0;background:transparent;border-radius:6px;padding:7px 16px;font-weight:600;cursor:pointer;color:var(--muted)}
+.mode[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.snd{display:flex;align-items:center;gap:8px}
+.col-lesson{grid-area:lesson;display:grid;gap:14px;min-width:0}
+.col-controls{grid-area:controls;display:grid;gap:14px;min-width:0}
+.col-side{grid-area:side;display:grid;gap:14px;min-width:0}
+.col-garage{grid-area:garage;display:grid;gap:14px;min-width:0}
+.grid{grid-template-columns:400px minmax(0,1fr);grid-template-areas:"lesson live"}
+body[data-mode="shop"] .grid{grid-template-columns:330px minmax(0,1fr) 340px;grid-template-areas:"controls live side"}
+body[data-mode="garage"] .grid{grid-template-columns:420px minmax(0,1fr);grid-template-areas:"garage live"}
+body:not([data-mode="shop"]) .col-controls, body:not([data-mode="shop"]) .col-side{display:none}
+body:not([data-mode="garage"]) .col-garage{display:none}
+body:not([data-mode="f1"]) .col-f1{display:none}
+.col-f1{grid-area:f1;display:grid;gap:14px;min-width:0}
+body[data-mode="f1"] .grid{grid-template-columns:420px minmax(0,1fr);grid-template-areas:"f1 live"}
+.f1card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel2);display:grid;gap:6px}
+.f1card .top2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.f1card h3{margin:0;font-family:var(--f-display);font-size:20px;letter-spacing:.03em;text-transform:none;color:var(--ink)}
+.f1card .era{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.f1card .specs{font-family:var(--f-mono);font-size:12.5px;color:var(--accent-ink)}
+.f1card p{margin:0;font-size:14px}
+.f1list{display:grid;gap:10px}
+.f1why{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px}
+body:not([data-mode="learn"]) .col-lesson, body:not([data-mode="learn"]) .feed{display:none}
+body[data-mode="learn"] .hide-l{display:none}
+body[data-mode="learn"] .shop-only{display:none}
+@media (max-width:1240px){body[data-mode="shop"] .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"live live" "controls side"}}
+@media (max-width:900px){.grid,body[data-mode] .grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"lesson" "controls" "garage" "f1" "race" "live" "side"!important}}
+/* Lektion */
+.lessonc{padding:18px 20px}
+.lstages{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.lst{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);font-family:var(--f-display);font-weight:800;font-size:17px;cursor:pointer;display:grid;place-items:center;padding:0}
+.lst.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.lst[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.lst:disabled{opacity:.35;cursor:not-allowed}
+.lprog{display:flex;gap:4px;margin:6px 0 14px}.lprog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.lprog i.on{background:var(--ok)}.lprog i.cur{background:var(--accent)}
+.lessonc h2{font-size:26px;margin-bottom:10px}
+.ltext{font-size:16px;line-height:1.6;margin:0 0 16px;max-width:62ch}
+.try{border:1.5px solid var(--accent);border-radius:8px;padding:12px 14px;background:var(--panel2)}
+.try>p{margin:4px 0 6px;font-weight:500}
+.try .row{padding:8px 0}
+.after{border:1.5px solid var(--ok);border-radius:8px;padding:12px 14px;margin-top:12px}
+.after .eyebrow{color:var(--ok)}
+.after p{margin:4px 0 0;line-height:1.55}
+.status{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-top:8px}
+.status i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:inline-block;flex:none}
+.status.ok{color:var(--ok);font-weight:600}.status.ok i{background:var(--ok);border-color:var(--ok)}
+.lbtns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.lbtns .grow{flex:1}
+.btn.pri:disabled{opacity:.4;cursor:not-allowed}
+.btn.big{padding:10px 18px;font-size:15px}
+.c-tq{color:var(--tq)}.c-pw{color:var(--pw)}
+.exin{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13.5px;margin-top:6px}
+.exin p{margin:0 0 6px}.exin p:last-child{margin:0}
+.exin .now{color:var(--accent-ink);font-weight:500}
+/* Feed */
+.feed h2{font-size:18px}
+.feed .big{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:14px}
+.feed .why{color:var(--muted);margin-top:4px;font-size:14px}
+.feed .warns{margin-top:10px}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.preset{text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:8px 10px;cursor:pointer}
+.preset b{display:block;font-size:13.5px}.preset span{font-size:12px;color:var(--muted)}
+.preset:hover{border-color:var(--accent)}
+.tasks2 h3{margin-top:10px}
+.legend{margin-top:6px}
+.cockpit,.ctrls,.keys,.reads,.gas,.startb,#dyno,#tach{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (hover:none){.keys{display:none}}
+
+/* Rennen */
+.col-race{grid-area:race;display:grid;gap:14px;min-width:0}
+body[data-mode="race"] .grid{grid-template-columns:380px minmax(0,1fr);grid-template-areas:"race live"}
+body:not([data-mode="race"]) .col-race, body:not([data-mode="race"]) .race-only{display:none}
+body[data-mode="race"] .no-race, body[data-mode="race"] .keys{display:none}
+.trackwrap{position:relative;margin-top:10px;border-radius:8px;overflow:hidden}
+#track{display:block;width:100%;height:230px;max-width:100%}
+.lights{position:absolute;inset:0;display:flex;gap:14px;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+.lights[hidden]{display:none}
+.lights i{width:38px;height:38px;border-radius:50%;background:#2a2f36;border:3px solid #111;display:block}
+.lights i.on{background:#e53935;box-shadow:0 0 18px #e53935}
+.lights.go i{background:#2ecc71;box-shadow:0 0 18px #2ecc71}
+.flash{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:.06em;padding:4px 14px;border-radius:6px;background:var(--accent);color:#1b1300}
+.flash[hidden]{display:none}
+.flash.bad{background:var(--crit);color:#fff}
+.rhud{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:16px;align-items:center;margin-top:12px}
+.rh-speed b{font-family:var(--f-display);font-weight:800;font-size:56px;line-height:.9;font-variant-numeric:tabular-nums}
+.rh-speed small,.rh-gear small,.rh-rpm small{display:block;font-size:12px;color:var(--muted)}
+.rh-gear{text-align:center}.rh-gear b{font-family:var(--f-display);font-weight:800;font-size:44px;line-height:1;color:var(--accent-ink)}
+.leds{display:flex;gap:4px;margin-bottom:6px}
+.leds i{flex:1;height:12px;border-radius:3px;background:var(--line)}
+.leds i.g{background:#2ecc71}.leds i.y{background:#f1c40f}.leds i.r{background:#e74c3c}
+.leds.blink i{background:#3b82f6}
+.rpmbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.rpmbar i{display:block;height:100%;width:0;background:var(--accent)}
+.rbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.shiftbtn{flex:1 1 220px;min-height:64px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:#1b1300;font-family:var(--f-display);font-weight:800;font-size:24px;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.shiftbtn:disabled{opacity:.35;cursor:not-allowed}
+.splits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.split{background:var(--panel2);border-radius:6px;padding:8px 10px}
+.split small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.split b{font-family:var(--f-mono);font-size:18px;font-weight:500}
+.split em{font-style:normal;font-family:var(--f-mono);font-size:12px;margin-left:6px}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.pills button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
+.pills button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#1b1300;font-weight:600}
+.rank{width:100%;border-collapse:collapse;font-size:13.5px}
+.rank td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.rank td.n{width:24px;color:var(--muted);font-family:var(--f-mono)}
+.rank td.v{text-align:right;font-family:var(--f-mono);white-space:nowrap}
+.rank tr.real td{color:var(--muted)}
+.rank tr[data-i]{cursor:pointer}
+.rank tr[data-i]:hover td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.rank tr.sel td{background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:inset 0 0 0 0 transparent}
+.rank tr.sel td.n{color:var(--accent)}
+.rank tr.new td{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.rank small{display:block;color:var(--muted);font-size:12px}
+#opp{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2)}
+.result{border:1.5px solid var(--ok);border-radius:8px;padding:12px 14px;margin-top:12px}
+.result h3{margin:0 0 6px;font-family:var(--f-display);font-size:22px;color:var(--ink);text-transform:none;letter-spacing:.02em}
+@media (max-width:560px){.rh-speed b{font-size:44px}.rhud{grid-template-columns:auto auto;}.rh-rpm{grid-column:1/-1}}
+.modes{max-width:100%;overflow-x:auto}
+@media (max-width:560px){.mode{padding:7px 10px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="brand"><h1>KOLBENWERK</h1><span>Motoren verstehen, bauen, tunen</span></div>
+  <nav class="modes" aria-label="Ansicht">
+    <button class="mode" data-mode="learn">Lernen</button>
+    <button class="mode" data-mode="shop">Werkstatt</button>
+    <button class="mode" data-mode="garage">Garage</button>
+    <button class="mode" data-mode="f1">Formel 1</button>
+    <button class="mode" data-mode="race">Rennen</button>
+  </nav>
+  <div class="tog snd"><label class="tog"><input type="checkbox" id="snd" checked> Ton</label><input type="range" id="vol" min="0" max="1" step="0.05" value="0.7" aria-label="Lautstärke" style="width:90px"></div>
+</header>
+
+<main class="grid">
+  <aside class="col-lesson"><div class="card lessonc" id="lesson"></div></aside>
+
+  <aside class="col-controls">
+    <div class="card"><h2>Einstellungen</h2><p class="hint" style="margin:0 0 6px">Alle Regler, die du schon freigeschaltet hast. Klick auf «?» für eine Erklärung.</p><div id="controls"></div></div>
+    <div class="card" id="taskCard"></div>
+  </aside>
+
+  <section class="live">
+    <div class="card race-only racec">
+      <div class="dynohead"><h2 style="margin:0">Beschleunigungsrennen</h2><span class="hint" id="raceCar" style="margin:0"></span></div>
+      <div class="trackwrap">
+        <canvas id="track" aria-label="Rennstrecke"></canvas>
+        <div class="lights" id="lights" hidden><i></i><i></i><i></i></div>
+        <div class="flash" id="flash" hidden></div>
+      </div>
+      <div class="rhud">
+        <div class="rh-speed"><b id="hSpeed">0</b><small>km/h</small></div>
+        <div class="rh-gear"><small>Gang</small><b id="hGear">1</b></div>
+        <div class="rh-rpm"><div class="leds" id="leds"></div><div class="rpmbar"><i id="hRpmBar"></i></div><small><span id="hRpm">0</span> rpm · Zeit <span id="hTime">0.00</span> s</small></div>
+      </div>
+      <div class="rbtns">
+        <button class="btn pri big" id="raceStart">Rennen starten</button>
+        <button class="shiftbtn" id="shiftBtn" disabled>HOCHSCHALTEN ▲</button>
+      </div>
+      <p class="hint" id="raceHint">Das Auto gibt selbst Vollgas. Du schaltest: <b>Leertaste</b>, <b>Pfeil hoch</b> oder der Knopf. Am besten, wenn alle Lichter grün und rot leuchten.</p>
+      <div class="splits" id="splits"></div>
+    </div>
+    <div class="card">
+      <div class="cockpit">
+        <div class="tachwrap">
+          <canvas id="tach" width="600" height="600" aria-label="Drehzahlmesser"></canvas>
+          <div class="blown" id="blown" hidden><b>MOTORSCHADEN</b><p id="blownWhy"></p><button class="btn pri small" id="repair">Reparieren</button></div>
+        </div>
+        <div>
+          <div class="ctrls no-race">
+            <button class="btn startb" id="start">START</button>
+            <button class="gas" id="gas">GAS</button>
+          </div>
+          <div class="keys"><kbd>Leertaste</kbd> Gas halten · <kbd>S</kbd> Start/Stopp</div>
+          <div class="reads">
+            <div class="rd"><small>Leistung jetzt</small><b id="rPS">0<em>PS</em></b></div>
+            <div class="rd"><small>Drehmoment</small><b id="rNm">0<em>Nm</em></b></div>
+            <div class="rd"><small>Zustand</small><b id="rHealth">100<em>%</em></b><div class="health"><i id="hBar"></i></div></div>
+            <div class="rd adv-only"><small>Ladedruck</small><b id="rBoost">–<em>bar</em></b></div>
+            <div class="rd adv-only"><small>Kolben</small><b id="rPs">0.0<em>m/s</em></b></div>
+            <div class="rd adv-only"><small>Zündung</small><b id="rAdv">–<em>°</em></b></div>
+          </div>
+          <div class="ctrls no-race">
+            <div class="thr"><label for="thr">Gaspedal</label><input type="range" id="thr" min="0" max="1" step="0.01" value="0"><span class="mono" id="thrv" style="font-size:12px;width:34px">0%</span></div>
+            <label class="tog" title="Bremst den Motor wie auf einem Leistungsprüfstand"><input type="checkbox" id="dyn"> Prüfstand (Last)</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card feed no-race" id="feed"></div>
+    <div class="card no-race">
+      <div class="dynohead">
+        <h2 style="margin:0">Prüfstand</h2>
+        <button class="btn small adv-only" id="refBtn">Als Referenz merken</button>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--pw)"></i>Leistung (PS)</span>
+        <span><i style="background:var(--tq)"></i>Drehmoment (Nm)</span>
+        <span><i style="background:repeating-linear-gradient(90deg,var(--ghost) 0 4px,transparent 4px 7px)"></i>vorher</span>
+        <span id="lgBoost" hidden><i style="background:var(--boost)"></i>Ladedruck</span>
+        <span id="lgKnock" hidden><i style="background:var(--crit);opacity:.5"></i>Klopfen</span>
+        <span id="lgRef" hidden><i style="background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px)"></i><span id="lgRefT">Referenz</span></span>
+      </div>
+      <canvas id="dyno" aria-label="Leistungs- und Drehmomentkurve"></canvas>
+      <div class="sum" id="sum"></div>
+    </div>
+    <div class="card no-race" id="valveCard" hidden>
+      <div class="dynohead"><h2 style="margin:0">Ventilsteuerzeiten</h2></div>
+      <div class="legend"><span><i style="background:var(--tq)"></i>Auslass</span><span><i style="background:var(--pw)"></i>Einlass</span><span><i style="background:var(--boost);opacity:.6"></i>Überschneidung</span><span id="lgSpark"><i style="background:var(--crit)"></i>Zündfunke</span></div>
+      <canvas id="valve" aria-label="Diagramm der Ventilsteuerzeiten über zwei Kurbelwellenumdrehungen"></canvas>
+      <p class="hint" id="valveTxt"></p>
+    </div>
+  </section>
+
+  <aside class="col-side">
+    <div class="card ex" id="explain"></div>
+    <div class="card"><h2>Auswirkungen</h2><ul class="log" id="log"></ul></div>
+    <div class="card"><h2>Warnungen</h2><div id="warns"></div></div>
+  </aside>
+
+  <aside class="col-f1">
+    <div class="card">
+      <div class="eyebrow">Neue Abteilung</div>
+      <h2>Formel 1</h2>
+      <p class="hint" style="margin:0 0 12px">Die berühmtesten F1-Motoren mit echten Massen. Laden, START drücken und ausdrehen. Die Leistung zeigt, was das vereinfachte Modell daraus macht.</p>
+      <div class="f1list" id="f1list"></div>
+      <div class="msg" id="f1Msg"></div>
+    </div>
+    <div class="card">
+      <h2>Was F1-Motoren anders machen</h2>
+      <ul class="f1why">
+        <li><b>Winziger Hub</b> (ca. 40 mm): Die Kolben fahren kurze Wege und erlauben so 18'000–19'000 rpm, ohne zu schnell zu werden.</li>
+        <li><b>Riesige Bohrung</b> (98 mm): Platz für grosse Ventile, damit oben genug Luft reinkommt.</li>
+        <li><b>Druckluft statt Ventilfedern:</b> Normale Federn sind über ca. 15'000 rpm zu langsam.</li>
+        <li><b>Leistung nur ganz oben:</b> Unter 10'000 rpm passiert wenig. Im Rennen fällt die Drehzahl kaum darunter.</li>
+        <li><b>Kurze Lebensdauer:</b> Ein Motor hält nur wenige Rennwochenenden, ein Strassenmotor 300'000 km.</li>
+      </ul>
+      <p class="hint" style="margin:8px 0 0">Tipp: In der Werkstatt kannst du jeden F1-Motor weiter verändern. Drehzahlgrenze bis 20'000 rpm und Hub ab 35 mm sind erlaubt.</p>
+    </div>
+  </aside>
+
+  <aside class="col-race">
+    <div class="card">
+      <h2>Gegner</h2>
+      <p class="hint" style="margin:0 0 8px">Alle fahren mit dem gleichen Standardauto: 1350 kg, Allrad, 7 Gänge. Nur der Motor zählt. Gegner-Werte sind Werksangaben und Tests, ca.</p>
+      <select id="opp" aria-label="Gegner"></select>
+      <div class="msg" id="raceMsg"></div>
+    </div>
+    <div class="card">
+      <h2>Rangliste</h2>
+      <div class="pills" id="rankMetric"></div>
+      <div class="pills" id="rankTab"><button data-t="me" aria-pressed="true">Meine Läufe</button><button data-t="friends" aria-pressed="false">Freunde</button></div>
+      <div id="rankBody"></div>
+    </div>
+  </aside>
+
+  <aside class="col-garage">
+    <div class="card">
+      <h2>Vorlagen</h2>
+      <p class="hint" style="margin:0 0 8px">Fertige Motoren zum Anhören und Vergleichen.</p>
+      <div class="presets" id="presets"></div>
+      <div class="msg" id="presetMsg"></div>
+    </div>
+    <div class="card">
+      <h2>Meine Motoren</h2>
+      <div class="bar"><input type="text" id="gName" placeholder="Name für deinen Motor" maxlength="40" aria-label="Name für die Garage"><button class="btn small pri" id="gSave">Speichern</button></div>
+      <ul class="garage" id="garage"></ul>
+    </div>
+    <div class="card">
+      <h2>Motor-Code</h2>
+      <p class="hint" style="margin:0 0 8px">Dein Motor als Text. Kopier ihn, um ihn zu teilen, oder füg einen fremden Code ein und lade ihn. Felder: layout (R3, R4, R5, R6, B4, V6, V8C, V8F, V10, V12), bore, stroke, redline, cr, dur, lsa, adv, fuel (gas, e85, meth), lambda, tb, prim, muffler (0–3), turbo, boost, tsize (0–2), ic.</p>
+      <textarea id="code" spellcheck="false" aria-label="Motor-Code"></textarea>
+      <div class="bar"><button class="btn small" id="copy">Code kopieren</button><button class="btn small pri" id="load">Code laden</button></div>
+      <div class="msg" id="codeMsg"></div>
+    </div>
+  </aside>
+</main>
+<div class="foot"><span>Vereinfachtes Physikmodell zum Lernen. Echte Motoren verhalten sich ähnlich, aber nicht genau gleich.</span><span id="saveState" class="savest">Speichert nur auf diesem Gerät</span><button class="btn small" id="unlockAll">Alle Stufen freischalten</button><button class="btn small" id="reset">Fortschritt zurücksetzen</button></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/*MODEL*/
+/*CONTENT*/
+const DSP_SRC = /*DSPSTR*/;
+/*APP*/
+/*RACE*/
+</script>
