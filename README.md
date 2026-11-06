@@ -1,5 +1,7 @@
 # Kolbenwerk
 
+[English](README.en.md) | **Deutsch**
+
 **Motoren verstehen, bauen, tunen. Gratis, im Browser, mit Sound.**
 
 Kolbenwerk ist ein Motor-Simulator zum Lernen. Du baust einen Motor, drehst an Einstellungen und siehst sofort, was passiert: Leistung, Drehmoment, Klopfen, Hitze, Sound. Danach schickst du ihn aufs Rennen gegen echte Autos.
@@ -46,11 +48,12 @@ Selbst bauen:
 python3 build.py     # setzt index.html aus src/ zusammen
 ```
 
-Tests (Playwright):
+Tests:
 
 ```
-npm i playwright
-node tests/racetest.js
+npm install          # installiert Playwright für die End-to-End-Tests
+npm test             # Modell-/Physik-Regression (Node, ohne Browser)
+npm run test:e2e     # Rennablauf im Browser (Playwright)
 ```
 
 ## Ehrlich gesagt: die Grenzen

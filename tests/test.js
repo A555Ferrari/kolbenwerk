@@ -1,4 +1,4 @@
-const M = require('./src/model.js');
+const M = require('../src/model.js');
 const P = {
   start: {layout:'R4',bore:81,stroke:77.4,redline:6800,cr:10.5,dur:248,lsa:112,adv:30,fuel:'gas',lambda:0.88,tb:55,prim:70,muffler:0,turbo:false,boost:0.8,tsize:1,ic:true},
   f20c: {layout:'R4',bore:87,stroke:84,redline:9000,cr:11.7,dur:285,lsa:110,adv:34,fuel:'gas',lambda:0.87,tb:64,prim:45,muffler:1,turbo:false,boost:0.8,tsize:1,ic:true},

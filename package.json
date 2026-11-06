@@ -1,0 +1,19 @@
+{
+  "name": "kolbenwerk",
+  "version": "0.1.0",
+  "description": "Motor-Simulator zum Lernen im Browser: bauen, tunen, Rennen fahren, mit Live-Sound.",
+  "license": "MIT",
+  "author": "a555ferrari",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/A555Ferrari/kolbenwerk.git"
+  },
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node tests/test.js",
+    "test:e2e": "node tests/racetest.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}
