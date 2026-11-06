@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'); const fs=require('fs');
-const html='<!doctype html><html><head><meta charset="utf-8"><style>[hidden]{display:none!important}</style></head><body>'+fs.readFileSync('kolbenwerk.html','utf8')+'</body></html>';
+const html='<!doctype html><html><head><meta charset="utf-8"><style>[hidden]{display:none!important}</style></head><body>'+fs.readFileSync('index.html','utf8')+'</body></html>';
 const mock=`window.__store={};window.claude={use:async n=>{if(n==='user')return{id:async()=>'u1',isOwner:async()=>true};if(n==='db')return{doc:p=>({get:async()=>({exists:p in __store,data:()=>__store[p]}),set:async d=>{__store[p]=JSON.parse(JSON.stringify(d));}}),collection:c=>({get:async()=>({docs:Object.keys(__store).filter(k=>k.startsWith(c+'/')&&k.split('/').length===2).map(k=>({id:k.split('/')[1],exists:true,data:()=>__store[k]}))})})};return null;}};`;
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({ignoreHTTPSErrors:true,viewport:{width:1400,height:1000}});await ctx.addInitScript(mock);
 const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));

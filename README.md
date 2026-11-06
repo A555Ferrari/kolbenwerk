@@ -1,76 +1,76 @@
 # Kolbenwerk
 
-[English](README.en.md) | **Deutsch**
+**English** | [Deutsch](README.de.md)
 
-**Motoren verstehen, bauen, tunen. Gratis, im Browser, mit Sound.**
+**Understand, build and tune engines. Free, in the browser, with sound.**
 
-Kolbenwerk ist ein Motor-Simulator zum Lernen. Du baust einen Motor, drehst an Einstellungen und siehst sofort, was passiert: Leistung, Drehmoment, Klopfen, Hitze, Sound. Danach schickst du ihn aufs Rennen gegen echte Autos.
+Kolbenwerk is an engine simulator for learning. You build an engine, turn the settings and see what happens right away: power, torque, knock, heat, sound. Then you send it racing against real cars.
 
-## Warum es das gibt
+## Why it exists
 
-Ich wollte Motoren, Turbo und Tuning lernen und hatte keine Lust, für eine Mac-App zu bezahlen, die nur ein Abo-Modell verkauft. Ich hatte kaum Grundwissen. Also gibt es hier keine Formelwüste, sondern einen Ablauf: **erst ausprobieren, dann verstehen.**
+I wanted to learn about engines, turbos and tuning, and I didn't feel like paying for a Mac app that only sells a subscription. I had almost no background knowledge. So there is no wall of formulas here, just a flow: **try first, then understand.**
 
-Alles ist frei, ohne Konto, ohne Werbung. Du kannst es kopieren, ändern und weitergeben (MIT-Lizenz).
+Everything is free, no account, no ads. You can copy it, change it and pass it on (MIT licence).
 
-## Was du daraus mitnimmst
+## What you take away
 
-Jede Einstellung hat eine Erklärung mit Auswirkung. Nach ein paar Stunden Spielen weisst du zum Beispiel:
+Every setting has an explanation with its effect. After a few hours of playing you know, for example:
 
-| Einstellung | Was sie bewirkt |
+| Setting | What it does |
 |---|---|
-| **Hubraum, Bohrung, Hub** | Mehr Hubraum gibt mehr Drehmoment. Ein langer Hub macht den Motor träge, ein kurzer lässt ihn drehen. |
-| **Verdichtung** | Höher heisst mehr Wirkungsgrad, aber der Motor fängt an zu klopfen. |
-| **Nockenwelle (Dauer, LSA)** | Bestimmt, in welchem Drehzahlbereich der Motor atmet. Grosse Nocke: oben stark, unten schwach, unruhiger Leerlauf. |
-| **Zündzeitpunkt** | Zu früh klopft, zu spät verschenkt Leistung. |
-| **Gemisch (Lambda)** | Fett kühlt und schützt, mager ist heiss und gefährlich. |
-| **Turbo und Ladedruck** | Mehr Luft gleich mehr Leistung, aber auch mehr Druck, Hitze und Klopfen. Spoolen und Ladeluftkühler gehören dazu. |
-| **Kraftstoff** | Benzin, E85 und Methanol: Mehr Klopffestigkeit erlaubt mehr Ladedruck. |
-| **Auspuff und Schalldämpfer** | Verändert Sound und Gegendruck. |
+| **Displacement, bore, stroke** | More displacement gives more torque. A long stroke makes the engine sluggish, a short one lets it rev. |
+| **Compression** | Higher means more efficiency, but the engine starts to knock. |
+| **Camshaft (duration, LSA)** | Determines the rev range in which the engine breathes. Big cam: strong up top, weak down low, rough idle. |
+| **Ignition timing** | Too early knocks, too late gives power away. |
+| **Mixture (lambda)** | Rich cools and protects, lean is hot and dangerous. |
+| **Turbo and boost** | More air means more power, but also more pressure, heat and knock. Spool-up and intercooler belong to it. |
+| **Fuel** | Petrol, E85 and methanol: more knock resistance allows more boost. |
+| **Exhaust and muffler** | Changes sound and back pressure. |
 
-Dazu kommen **21 geführte Lernschritte**, freigeschaltete Stufen und **Warnungen**, die dir sagen, *warum* ein Motor kaputtgeht: Kolbengeschwindigkeit, Zylinderdruck, Klopfen, zu mageres Gemisch.
+On top of that there are **21 guided learning steps**, unlocked stages and **warnings** that tell you *why* an engine breaks: piston speed, cylinder pressure, knock, mixture too lean.
 
-## Funktionen
+## Features
 
-- **Lernen:** Schritt für Schritt, mit Aufgaben und Erklärungen zu jedem Regler
-- **Werkstatt:** alle Regler frei, mit Leistungskurve und Einfluss-Protokoll
-- **Garage:** Vorlagen (Strassenmotoren bis Monster V12), Motoren speichern, per **Code** teilen und importieren
-- **Formel 1:** V10, V12 und weitere Rennmotoren aus verschiedenen Epochen
-- **Rennen:** Beschleunigungsrennen mit selbst schalten (0–100, 0–200, 0–300, ¼ Meile, Top Speed), Gegner aus der Rangliste wählen
-- **Live-Sound:** Der Motorsound wird im Browser berechnet (Abgaswellen, Ansaugung, Klopfen, Turbopfeifen, Knallen)
+- **Learn:** step by step, with tasks and explanations for every slider
+- **Workshop:** all sliders free, with power curve and influence log
+- **Garage:** templates (street engines up to monster V12), save engines, share and import them by **code**
+- **Formula 1:** V10, V12 and other racing engines from different eras
+- **Racing:** acceleration runs with manual shifting (0–100, 0–200, 0–300, ¼ mile, top speed), pick opponents from the leaderboard
+- **Live sound:** the engine sound is computed in the browser (exhaust waves, intake, knock, turbo whistle, pops)
 
-## Starten
+## Getting started
 
-`index.html` im Browser öffnen. Mehr braucht es nicht. Am Handy mit Ton: einmal antippen, damit der Browser Audio freigibt.
+Open `index.html` in a browser. That's all it takes. On a phone with sound: tap once so the browser allows audio.
 
-Selbst bauen:
+Build it yourself:
 
 ```
-python3 build.py     # setzt index.html aus src/ zusammen
+python3 build.py     # assembles index.html from src/
 ```
 
 Tests:
 
 ```
-npm install          # installiert Playwright für die End-to-End-Tests
-npm test             # Modell-/Physik-Regression (Node, ohne Browser)
-npm run test:e2e     # Rennablauf im Browser (Playwright)
+npm install          # installs Playwright for the end-to-end tests
+npm test             # model/physics regression (Node, no browser)
+npm run test:e2e     # race flow in the browser (Playwright)
 ```
 
-## Ehrlich gesagt: die Grenzen
+## Honestly: the limits
 
-Das ist ein **vereinfachtes Modell** (Mittelwert-Modell), keine Strömungs- oder Verbrennungssimulation. Die Trends stimmen und eignen sich zum Lernen. Die Zahlen sind aber **keine Konstruktionsdaten**. Baue damit keinen echten Motor. Die Gegnerwerte sind gerundete Werksangaben und Testwerte. Bis 100 km/h begrenzt der Grip, deshalb bringt mehr Leistung dort kaum etwas.
+This is a **simplified model** (mean-value model), not a flow or combustion simulation. The trends are right and good for learning. The numbers, however, are **not engineering data**. Do not build a real engine with it. The opponent values are rounded factory and test figures. Up to 100 km/h grip is the limit, so more power barely helps there.
 
-## Mitmachen
+## Contributing
 
-Fehler, Ideen und bessere Modelle sind willkommen. Der Quellcode liegt in `src/`:
+Bugs, ideas and better models are welcome. The source lives in `src/`:
 
-- `model.js`: Physik und Rennmodell
-- `dsp.js`: Soundmodell
-- `content.js`: Lektionen, Erklärungen, Vorlagen
-- `app.js`, `race.js`, `page.html`: Oberfläche
+- `model.js`: physics and race model
+- `dsp.js`: sound model
+- `content.js`: lessons, explanations, templates
+- `app.js`, `race.js`, `page.html`: interface
 
-Gebaut mit Hilfe von Claude (Anthropic).
+Built with the help of Claude (Anthropic).
 
-## Lizenz
+## Licence
 
-[MIT](LICENSE): frei nutzbar, auch kommerziell. Der Lizenztext muss mitgeliefert werden.
+[MIT](LICENSE): free to use, including commercially. The licence text must be included.
