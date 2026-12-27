@@ -6,6 +6,10 @@
 
 Kolbenwerk ist ein Motor-Simulator zum Lernen. Du baust einen Motor, drehst an Einstellungen und siehst sofort, was passiert: Leistung, Drehmoment, Klopfen, Hitze, Sound. Danach schickst du ihn aufs Rennen gegen echte Autos.
 
+**[Direkt im Browser ausprobieren](https://a555ferrari.github.io/kolbenwerk/)**, ohne Installation.
+
+![Werkstatt in Kolbenwerk: Motor am Drehzahlbegrenzer](docs/werkstatt.png)
+
 ## Warum es das gibt
 
 Ich wollte Motoren, Turbo und Tuning lernen und hatte keine Lust, für eine Mac-App zu bezahlen, die nur ein Abo-Modell verkauft. Ich hatte kaum Grundwissen. Also gibt es hier keine Formelwüste, sondern einen Ablauf: **erst ausprobieren, dann verstehen.**

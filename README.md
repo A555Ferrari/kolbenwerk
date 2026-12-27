@@ -6,6 +6,10 @@
 
 Kolbenwerk is an engine simulator for learning. You build an engine, turn the settings and see what happens right away: power, torque, knock, heat, sound. Then you send it racing against real cars.
 
+**[Try it in your browser](https://a555ferrari.github.io/kolbenwerk/)**, nothing to install. The app itself is in German.
+
+![Kolbenwerk workshop: engine at the rev limiter](docs/werkstatt.png)
+
 ## Why it exists
 
 I wanted to learn about engines, turbos and tuning, and I didn't feel like paying for a Mac app that only sells a subscription. I had almost no background knowledge. So there is no wall of formulas here, just a flow: **try first, then understand.**
