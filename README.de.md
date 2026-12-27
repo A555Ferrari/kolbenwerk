@@ -8,7 +8,7 @@ Kolbenwerk ist ein Motor-Simulator zum Lernen. Du baust einen Motor, drehst an E
 
 **[Direkt im Browser ausprobieren](https://a555ferrari.github.io/kolbenwerk/)**, ohne Installation.
 
-![Werkstatt in Kolbenwerk: Motor am Drehzahlbegrenzer](docs/werkstatt.png)
+![Werkstatt: ein V12 mit zwei Turbos am Drehzahlbegrenzer](docs/werkstatt-dark.jpg)
 
 ## Warum es das gibt
 
@@ -32,6 +32,17 @@ Jede Einstellung hat eine Erklärung mit Auswirkung. Nach ein paar Stunden Spiel
 | **Auspuff und Schalldämpfer** | Verändert Sound und Gegendruck. |
 
 Dazu kommen **21 geführte Lernschritte**, freigeschaltete Stufen und **Warnungen**, die dir sagen, *warum* ein Motor kaputtgeht: Kolbengeschwindigkeit, Zylinderdruck, Klopfen, zu mageres Gemisch.
+
+## So sieht es aus
+
+| | |
+|---|---|
+| ![Lernen](docs/lernen-dark.jpg) | ![Garage](docs/garage-dark.jpg) |
+| **Lernen, Schritt für Schritt** | **Garage mit fertigen Motoren** |
+| ![Formel 1](docs/formel1-dark.jpg) | ![Rennen](docs/rennen-dark.jpg) |
+| **Formel 1: ein V10 bei 17'000 Umdrehungen** | **Rennen gegen echte Autos** |
+| ![Werkstatt hell](docs/werkstatt-light.jpg) | ![Rennen hell](docs/rennen-light.jpg) |
+| **Hell oder dunkel, je nach Einstellung deines Geräts** | **Auch das Rennen gibt es in hell** |
 
 ## Funktionen
 

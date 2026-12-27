@@ -8,7 +8,7 @@ Kolbenwerk is an engine simulator for learning. You build an engine, turn the se
 
 **[Try it in your browser](https://a555ferrari.github.io/kolbenwerk/)**, nothing to install. The app itself is in German.
 
-![Kolbenwerk workshop: engine at the rev limiter](docs/werkstatt.png)
+![Workshop: a twin-turbo V12 at the rev limiter](docs/werkstatt-dark.jpg)
 
 ## Why it exists
 
@@ -32,6 +32,17 @@ Every setting has an explanation with its effect. After a few hours of playing y
 | **Exhaust and muffler** | Changes sound and back pressure. |
 
 On top of that there are **21 guided learning steps**, unlocked stages and **warnings** that tell you *why* an engine breaks: piston speed, cylinder pressure, knock, mixture too lean.
+
+## What it looks like
+
+| | |
+|---|---|
+| ![Learn](docs/lernen-dark.jpg) | ![Garage](docs/garage-dark.jpg) |
+| **Learn, step by step** | **Garage with ready-made engines** |
+| ![Formula 1](docs/formel1-dark.jpg) | ![Racing](docs/rennen-dark.jpg) |
+| **Formula 1: a V10 at 17,000 rpm** | **Racing against real cars** |
+| ![Workshop, light](docs/werkstatt-light.jpg) | ![Racing, light](docs/rennen-light.jpg) |
+| **Light or dark, following your device** | **Racing in light mode** |
 
 ## Features
 
